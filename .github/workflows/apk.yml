@@ -1,0 +1,22 @@
+name: Gerar APK
+on:
+  push:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: { distribution: temurin, java-version: '17' }
+      - uses: gradle/actions/setup-gradle@v4
+        with: { gradle-version: '8.9' }
+      - run: gradle :app:assembleDebug
+      - run: cp app/build/outputs/apk/debug/app-debug.apk EclipseRealms.apk
+      - uses: actions/upload-artifact@v4
+        with: { name: EclipseRealms, path: EclipseRealms.apk }
+      - name: Publicar para baixar
+        env: { GH_TOKEN: '${{ github.token }}' }
+        run: gh release create "jogo-v$GITHUB_RUN_NUMBER" EclipseRealms.apk --title "Eclipse Realms $GITHUB_RUN_NUMBER" --notes "APK do jogo" --target "$GITHUB_SHA"
