@@ -2,6 +2,18 @@
 
 RPG medieval 2D offline para Android, jogado na horizontal.
 
+## Versão 8.0
+
+- Tela inicial com conta Google (seletor de contas do Android), Opções e Jogar.
+- Etiquetas DEV, TESTER e OG.
+- Masmorras com mais salas, salas secretas, espinhos, jatos de fogo e dardos; monstros com o dobro da vida do jogador.
+- Guildas (três do mundo e a sua), missões diárias, semanais e especiais, loja, sede e classificação.
+- Segredos: baús e passagens ocultas, santuários, cachoeiras, ilhas, mecanismos, estátuas, eremitas e mapas rasgados.
+- Cinco chefes mundiais com fases e ataques próprios.
+
+### Próxima atualização
+Em `src/conta.js`, mudar `OG_ATIVO` para `false`. Para adicionar testadores, incluir o resumo do e-mail em `TESTERS`.
+
 ## Gerar o APK
 Envie este projeto ao GitHub. O Actions compila e publica o APK em Releases.
 Local: `gradle :app:assembleDebug` (JDK 17, Gradle 8.9, Android SDK 34).

@@ -1,13 +1,18 @@
 package br.kaio.coroa;
 
+import android.accounts.AccountManager;
 import android.app.Activity;
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.View;
 import android.view.WindowManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
+import org.json.JSONObject;
 
 public class MainActivity extends Activity {
+    private static final int ESCOLHER_CONTA = 1;
     private WebView web;
 
     @Override
@@ -19,8 +24,27 @@ public class MainActivity extends Activity {
         s.setJavaScriptEnabled(true);
         s.setDomStorageEnabled(true);
         s.setTextZoom(100);
+        // o WebView só carrega o arquivo local do jogo, então a ponte não fica exposta a sites
+        web.addJavascriptInterface(new Ponte(), "Conta");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+    }
+
+    /** Seletor de contas Google do próprio Android: não pede senha nem permissões. */
+    private class Ponte {
+        @JavascriptInterface
+        public void entrar() {
+            runOnUiThread(() -> startActivityForResult(AccountManager.newChooseAccountIntent(
+                    null, null, new String[]{"com.google"}, null, null, null, null), ESCOLHER_CONTA));
+        }
+    }
+
+    @Override
+    protected void onActivityResult(int request, int result, Intent data) {
+        super.onActivityResult(request, result, data);
+        if (request != ESCOLHER_CONTA || result != RESULT_OK || data == null) return;
+        String email = data.getStringExtra(AccountManager.KEY_ACCOUNT_NAME);
+        if (email != null) web.evaluateJavascript("window.contaGoogle(" + JSONObject.quote(email) + ")", null);
     }
 
     @Override

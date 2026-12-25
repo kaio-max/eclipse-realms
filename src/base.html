@@ -18,15 +18,21 @@ button:focus-visible{outline:2px solid var(--gold)}
 #pad button{position:absolute;border-radius:50%;width:58px;height:58px;padding:0;opacity:.92;font-size:12px}
 #atk{right:0;bottom:0;width:80px!important;height:80px!important;font-size:15px!important;border-color:var(--gold)!important}
 #roll{right:90px;bottom:0}#mag{right:78px;bottom:68px;border-color:var(--mana)!important}#pot{right:8px;bottom:90px;border-color:var(--blood)!important}#mpot{right:146px;bottom:34px;border-color:var(--mana)!important}#talk{right:146px;bottom:100px;width:70px!important;height:40px!important;border-radius:20px!important;border-color:var(--gold)!important}#talk.on{background:var(--gold);color:#1d1a17;opacity:1}
-#dlg{position:absolute;inset:8px;max-width:600px;height:max-content;max-height:calc(100% - 16px);box-sizing:border-box;overflow:auto;margin:auto;background:var(--panel);border:3px double var(--line);border-radius:10px;padding:12px 16px;font-size:15px;line-height:1.3;touch-action:pan-y;box-shadow:0 8px 40px #000c}
+#dlg{z-index:9;position:absolute;inset:8px;max-width:600px;height:max-content;max-height:calc(100% - 16px);box-sizing:border-box;overflow:auto;margin:auto;background:var(--panel);border:3px double var(--line);border-radius:10px;padding:12px 16px;font-size:15px;line-height:1.3;touch-action:pan-y;box-shadow:0 8px 40px #000c}
 #dlg h2{margin:0 0 6px;font:22px 'Pirata One',serif;color:var(--gold)}
 #dlg p{margin:0 0 10px;white-space:pre-line}
 #dlg div{display:flex;flex-wrap:wrap;gap:7px}
 #dlg canvas{display:block;margin:0 auto 8px;width:auto;max-width:100%;height:min(52vh,300px)}
-#toast{position:absolute;top:58px;left:0;right:0;text-align:center;pointer-events:none;font:22px 'Pirata One',serif;color:var(--gold);text-shadow:0 2px 4px #000}
-#menu{position:absolute;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;background:radial-gradient(ellipse at 50% 40%,#0000 0,#07060ce6 75%),linear-gradient(#1a0f2e88,#3a0f0f66)}
-#menu h1{margin:0;font:clamp(36px,9vw,68px) 'Pirata One',serif;color:var(--gold);text-shadow:0 3px 0 #4a2410,0 0 28px #ff7a2788}
-#menu p{margin:0 0 8px;font-style:italic}#menu button{min-width:220px;font-size:17px}
+#toast{z-index:10;position:absolute;top:58px;left:0;right:0;text-align:center;pointer-events:none;font:22px 'Pirata One',serif;color:var(--gold);text-shadow:0 2px 4px #000}
+#menu{position:absolute;inset:0;z-index:4;background:#0d0b1c}
+#capa,#carga img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+#menu nav{position:absolute;left:0;right:0;bottom:max(14px,4vh);display:flex;justify-content:center;gap:14px;padding:0 16px}
+#menu nav button{flex:0 1 230px;min-height:46px;font-size:16px;border:3px double #b48ae0;background:linear-gradient(#3a2660ee,#171030ee);box-shadow:0 4px 14px #000a;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+#carga{position:absolute;inset:0;z-index:8;background:#1c2a4a;animation:some .5s 1.8s forwards}
+#carga div{position:absolute;bottom:8vh;left:0;right:0;text-align:center;font:20px 'Pirata One',serif;text-shadow:0 2px 4px #000}
+#carga i{display:block;width:min(420px,70%);height:12px;margin:8px auto 0;border:2px solid #cfd8e8;border-radius:8px;background:#000a;overflow:hidden}
+#carga b{display:block;height:100%;background:linear-gradient(#8ff6ff,#3f86b5);animation:enche 1.6s ease-in-out forwards}
+@keyframes enche{from{width:0}to{width:100%}}@keyframes some{to{opacity:0;visibility:hidden}}
 #rot{position:absolute;inset:0;background:var(--ink);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px;font-size:18px;z-index:5}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex}#rot.skip{display:none}}
 /* habilidades e telas */
@@ -57,7 +63,8 @@ input{font:16px sans-serif;padding:7px;background:#000a;color:var(--fg);border:2
 <div id="dlg" hidden></div>
 <div id="viagem" hidden></div>
 <div id="tela" hidden></div>
-<div id="menu"><h1>Eclipse Realms</h1><p>Cinco reinos. Um rei que não quer morrer.</p><button id="jogar">Começar jornada</button><button id="novo">Novo jogo</button></div>
+<div id="menu"><img id="capa" src="@@CAPA@@" alt="Eclipse Realms"><nav><button id="entrar">Entrar com Google</button><button id="opcoes">Opções</button><button id="jogar">Jogar</button></nav></div>
+<div id="carga"><img src="@@CARREGANDO@@" alt=""><div><span>Carregando o reino…</span><i><b></b></i></div></div>
 <div id="rot"><b>Vire o celular</b><span>Eclipse Realms é jogado com o celular deitado.</span><button id="skip">Jogar em pé mesmo</button></div>
 </div>
 <script>
@@ -532,7 +539,5 @@ function loop(t){const dt=Math.min(.04,(t-last)/1000||0);last=t;time+=dt;update(
 populate();resize();requestAnimationFrame(loop);
 setInterval(save,5000);addEventListener('pagehide',save);
 paused=true;$('pad').hidden=true;
-$('jogar').onclick=()=>{$('menu').hidden=true;if(!P.criado)return criar();paused=false;$('pad').hidden=false};
-$('novo').onclick=()=>{if($('novo').dataset.ok){P=novo();populate();save();$('jogar').onclick()}else{$('novo').dataset.ok=1;$('novo').textContent='Tocar de novo apaga o progresso'}};
-if(P.q.main)$('jogar').textContent='Continuar';else $('novo').hidden=true;
+pintarMenu();
 </script>
