@@ -30,6 +30,7 @@ button:focus-visible{outline:2px solid var(--gold)}
 #rot{position:absolute;inset:0;background:var(--ink);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px;font-size:18px;z-index:5}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex}#rot.skip{display:none}}
 /* habilidades e telas */
+#blq{right:170px;bottom:128px;width:66px!important;height:40px!important;border-radius:20px!important;font-size:11px!important}#tela nav button{font-size:12px}
 #pad{width:270px;height:170px;transform-origin:bottom right}
 #mag{right:92px;bottom:2px}#roll{right:8px;bottom:90px}#s2{right:80px;bottom:68px}#s3{right:6px;bottom:152px;height:54px!important;width:54px!important}#pot{right:154px;bottom:2px}#mpot{right:148px;bottom:66px}#talk{right:92px;bottom:136px}
 #s2,#s3,#mag{line-height:1.05;font-size:11px!important}
@@ -49,9 +50,9 @@ input{font:16px sans-serif;padding:7px;background:#000a;color:var(--fg);border:2
 <div id="wrap">
 <canvas id="c"></canvas>
 <div id="hud"><div id="lv"></div><div class="bar"><i id="hp" style="background:linear-gradient(#e86a5c,#9c2f2a)"></i></div><div class="bar"><i id="mp" style="background:linear-gradient(#6fb4ee,#2d6298)"></i></div><div class="bar" style="height:5px"><i id="xp" style="background:var(--gold)"></i></div><div id="quest"></div></div>
-<div id="top"><button id="bq">Menu</button><canvas id="mini" width="92" height="70" role="button" aria-label="Abrir mapa"></canvas></div>
+<div id="top"><button id="mont" hidden>Montar</button><button id="bq">Menu</button><canvas id="mini" width="92" height="70" role="button" aria-label="Abrir mapa"></canvas></div>
 <div id="toast"></div>
-<div id="pad"><button id="atk">Atacar</button><button id="roll">Rolar</button><button id="mag">1</button><button id="s2">2</button><button id="s3">3</button><button id="pot">Vida</button><button id="mpot">Mana</button><button id="talk">Conversar</button></div>
+<div id="pad"><button id="atk">Atacar</button><button id="roll">Rolar</button><button id="mag">1</button><button id="s2">2</button><button id="s3">3</button><button id="pot">Vida</button><button id="mpot">Mana</button><button id="talk">Conversar</button><button id="blq">Bloquear</button></div>
 <div id="dlg" hidden></div>
 <div id="tela" hidden></div>
 <div id="menu"><h1>Eclipse Realms</h1><p>Cinco reinos. Um rei que não quer morrer.</p><button id="jogar">Começar jornada</button><button id="novo">Novo jogo</button></div>
@@ -254,7 +255,7 @@ function chat(n){
  const v=VILAS.reduce((a,b)=>dist(n.x,n.y,a.x*T,a.y*T)<dist(n.x,n.y,b.x*T,b.y*T)?a:b),volta=()=>chat(n),say=t=>dialog(n.n,t,[['Perguntar outra coisa',volta]]);
  const opts=[['Quem é você?',()=>say(PESSOAL[n.id]||'Sou '+n.n+', e vivo em '+v.n.split(',')[0]+' desde sempre. É bom ver um rosto novo.')],['Sobre este reino',()=>say(LORE[v.k][0])],['Algum rumor?',()=>say(LORE[v.k][1])],['Me dê uma dica',()=>say(DICAS[lc_i++%DICAS.length])]];
  if(Q[n.id]||n.id==='anciao')opts.unshift(['Missão',()=>talk(n)]);
- if(n.role)opts.unshift([{loja:'Ver loja',forja:'Ir à forja',alquimia:'Ver poções',estalagem:'Quartos',mural:'Contratos'}[n.role],()=>talk(n)]);
+ if(n.role)opts.unshift([{loja:'Ver loja',forja:'Ir à forja',alquimia:'Ver poções',estalagem:'Quartos',estabulo:'Ver animais',mural:'Contratos'}[n.role],()=>talk(n)]);
  dialog(n.n,'"Olá, viajante. Sobre o que quer conversar?"',opts)}
 function conversar(){if(paused)return;const n=near();if(!n)return toast('Chegue perto de alguém para conversar');if(n.role==='mural')return talk(n);chat(n)}
 function talk(n){
@@ -296,7 +297,7 @@ function magic(){if(paused||hero.mcd>0)return;if(P.lv<3)return toast('A magia li
  const t=nearest(320);if(t)aim(t);P.mp-=15;hero.mcd=.45;beep(520,.2,'sawtooth',.05);
  shots.push({x:P.x,y:P.y-6,vx:face[0]*300,vy:face[1]*300,mine:1,d:28+P.lv*5+P.sw*2,t:1.2})}
 function drink(k){if(paused)return;const h=k==='pots';if(!P[k])return toast('Sem poções');if(h?P.hp>=maxHp():P.mp>=maxMp())return;P[k]--;beep(440,.25,'sine',.08);if(h)P.hp=Math.min(maxHp(),P.hp+maxHp()*.55);else P.mp=Math.min(maxMp(),P.mp+maxMp()*.7)}
-for(const [id,fn] of [['atk',()=>attack()],['roll',roll],['mag',()=>usar(0)],['s2',()=>usar(1)],['s3',()=>usar(2)],['pot',()=>drink('pots')],['mpot',()=>drink('mpots')],['talk',conversar]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();fn()});
+for(const [id,fn] of [['atk',()=>attack()],['roll',roll],['mag',()=>usar(0)],['s2',()=>usar(1)],['s3',()=>usar(2)],['pot',()=>drink('pots')],['mpot',()=>drink('mpots')],['talk',()=>conversar()]])$(id).addEventListener('pointerdown',e=>{e.preventDefault();fn()});
 $('mini').onclick=()=>{if(!paused)worldMap()};$('bq').onclick=()=>{if(!paused)abrirMenu()};$('skip').onclick=()=>$('rot').classList.add('skip');
 cv.addEventListener('pointerdown',e=>{if(paused||joy)return;cv.setPointerCapture(e.pointerId);joy={id:e.pointerId,x:e.offsetX,y:e.offsetY,dx:0,dy:0}});
 cv.addEventListener('pointermove',e=>{if(!joy||e.pointerId!==joy.id)return;let dx=e.offsetX-joy.x,dy=e.offsetY-joy.y;const m=Math.max(Math.hypot(dx,dy),44);joy.dx=dx/m;joy.dy=dy/m});
@@ -364,7 +365,7 @@ function update(dt){
   else{const h=dist(f.x,f.y,f.hx,f.hy);if(h>40)move(f,(f.hx-f.x)/h*f.s*.4*dt,(f.hy-f.y)/h*f.s*.4*dt,f.r)}}
  foes=foes.filter(f=>!f.gone);
  for(const s of shots){s.x+=s.vx*dt;s.y+=s.vy*dt;s.t-=dt;
-  if(s.mine){if(Math.random()<.6)parts.push({x:s.x,y:s.y,vx:0,vy:0,t:.25,c:'#ff9a3c'});const f=foes.find(f=>!f.dead&&!(s.seen&&s.seen.has(f))&&dist(s.x,s.y,f.x,f.y)<f.r+8);if(f){if(s.pierce)(s.seen=s.seen||new Set()).add(f);else s.t=0;if(s.basico)acerta(f,s.d);else hurt(f,s.d)}}
+  if(s.mine){if(Math.random()<.6)parts.push({x:s.x,y:s.y,vx:0,vy:0,t:.25,c:'#ff9a3c'});const f=foes.find(f=>!f.dead&&!(s.seen&&s.seen.has(f))&&dist(s.x,s.y,f.x,f.y)<f.r+8);if(f){if(s.pierce)(s.seen=s.seen||new Set()).add(f);else s.t=0;elem=s.el||null;if(s.basico)acerta(f,s.d);else hurt(f,s.d);elem=null}}
   else if(dist(s.x,s.y,P.x,P.y)<13){s.t=0;damage(s.d)}
   const t=map[s.y/T|0]&&map[s.y/T|0][s.x/T|0];if(t===8||t===4||t===9||t===14||t===15){s.t=0;burst(s.x,s.y,'#aaa',4)}}
  shots=shots.filter(s=>s.t>0);
