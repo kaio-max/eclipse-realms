@@ -111,33 +111,16 @@ function tickCombate(dt){buff.dmg-=dt;buff.esc-=dt;for(let i=0;i<3;i++)cds[i]=Ma
  armadilhas=armadilhas.filter(m=>m.t>0)}
 
 /* ---------- cavernas (mapa subterrâneo) e segredos ---------- */
-const CAVAS=[['Catacumbas de Alvora',168,104,'campos'],['Gruta de Cristal',68,54,'neve'],['Tumba de Sahir',232,156,'deserto'],['Minas Ardentes',232,54,'brasa'],['Caverna Lunar',68,156,'luna']];
-const sala=(x0,y0,w,h)=>{for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)map[y][x]=0};
-CAVAS.forEach(([nome,ex,ey],i)=>{const x=6+i*58;
- sala(x,246,14,11);sala(x+5,236,4,10);sala(x+12,249,14,4);sala(x+26,240,16,17);sala(x+32,230,4,10);sala(x+22,222,26,9);
- for(const [a,b] of [[x+29,243],[x+38,252],[x+26,224],[x+43,227]])map[b][a]=15;
- for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(map[ey+dy][ex+dx]!==1)map[ey+dy][ex+dx]=0;
- props.push({type:'cova',x:ex*T+16,y:ey*T+10,by:ey*T+4,i},{type:'saida',x:(x+3)*T,y:253*T,by:253*T,i});
- for(const [a,b] of [[x+2,247],[x+11,247],[x+28,241],[x+40,241],[x+24,224],[x+45,224]])props.push({type:'torch',x:a*T+16,y:b*T+16,by:b*T+22})});
-const SEGREDOS=[[12,100],[96,208],[288,104],[204,208],[140,58]];
-for(const [x,y] of SEGREDOS){for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(map[y+dy]&&map[y+dy][x+dx]!==1)map[y+dy][x+dx]=Math.abs(dx)===3&&dy<2?4:0;props.push({type:'ruina',x:x*T+16,y:(y-2)*T,by:(y-2)*T+8})}
-for(let y=0;y<H;y++)for(let x=0;x<W;x++){mg.fillStyle=MC[map[y][x]]||GROUND[region(x,y)];mg.fillRect(x*2,y*2,2,2)}
+const CAVAS=[],SEGREDOS=[];
 
 let naCava=null,portalCd=0;
 function portais(dt){portalCd-=dt;if(portalCd>0)return;
- for(const p of props){if(p.type==='cova'&&dist(P.x,P.y,p.x,p.y+8)<30){const x=6+p.i*58;naCava=p.i;P.x=(x+7)*T;P.y=253*T;portalCd=1.5;aliados=[];toast(CAVAS[p.i][0]);if(!P.achados['c'+p.i]){P.achados['c'+p.i]=1;hist('Descobriu '+CAVAS[p.i][0]);gain(80,30)}return}
+ for(const p of props){if(p.type==='cova'&&dist(P.x,P.y,p.x,p.y+8)<30){const x=6+p.i*58;naCava=p.i;P.x=(x+7)*T;P.y=253*T;portalCd=1.5;aliados=[];toast(CAVAS[p.i][0]);if(!P.achados['c'+P.mapa+p.i]){P.achados['c'+P.mapa+p.i]=1;hist('Descobriu '+CAVAS[p.i][0]);gain(80,30)}return}
   if(p.type==='saida'&&dist(P.x,P.y,p.x,p.y)<28){const [,ex,ey]=CAVAS[p.i];naCava=null;P.x=ex*T+16;P.y=(ey+2)*T;portalCd=1.5;aliados=[];return}}
- SEGREDOS.forEach(([x,y],i)=>{if(!P.achados['s'+i]&&dist(P.x,P.y,x*T+16,y*T)<80){P.achados['s'+i]=1;toast('Ruína secreta descoberta!');hist('Descobriu uma ruína secreta');gain(150,100);dar(novoItem(3));save()}})}
+ SEGREDOS.forEach(([x,y],i)=>{if(!P.achados['s'+P.mapa+i]&&dist(P.x,P.y,x*T+16,y*T)<80){P.achados['s'+P.mapa+i]=1;toast('Ruína secreta descoberta!');hist('Descobriu uma ruína secreta');gain(150,100);dar(novoItem(3));save()}})}
 
 /* ---------- monstros com nível, saques e eventos ---------- */
 const NIVEL={campos:1,floresta:3,pantano:5,montanha:7,neve:9,deserto:11,brasa:13,luna:15,castelo:18,caverna:12};
-const popularBase=populate;
-populate=function(){preparar();popularBase();aliados=[];armadilhas=[];
- for(const f of foes){f.nv=NIVEL[region(f.x/T|0,f.y/T|0)];if(!f.boss){const k=1+(f.nv-1)*.09;f.hp=f.max=Math.round(f.max*k);f.d=Math.round(f.d*(1+(f.nv-1)*.045));f.xp=Math.round(f.xp*k)}}
- CAVAS.forEach(([,,,reg],i)=>{const x=6+i*58,tipos={campos:['esqueleto','morcego'],neve:['gelo','alfa'],deserto:['escorpiao','esqueleto'],brasa:['diabrete','salamandra'],luna:['espirito','cogumelo']}[reg],nv=[4,10,12,14,16][i];
-  for(let k=0;k<16;k++){const f=mk(tipos[k%2],(x+27+(k*5)%13)*T,(242+(k*3)%13)*T);f.nv=nv;f.hp=f.max=Math.round(f.max*(1+nv*.1));f.xp*=2;foes.push(f)}
-  const g=mk(tipos[1],(x+35)*T,226*T);Object.assign(g,{nv:nv+3,elite:'Guardião: '+CAVAS[i][0],r:24,guardiao:i});g.hp=g.max=g.max*9;g.d=Math.round(g.d*1.4);g.xp*=12;g.g*=12;foes.push(g);
-  if(!P.got['tesouro'+i])items.push({x:(x+35)*T,y:223*T,type:'tesouro',id:'tesouro'+i})})};
 const ferirBase=hurt;
 hurt=function(f,dmg){const vivo=!f.dead;ferirBase(f,dmg);if(!vivo||!f.dead)return;
  P.mortes=(P.mortes||0)+1;if(f.evento)f.gone=1;

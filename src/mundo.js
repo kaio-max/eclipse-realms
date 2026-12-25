@@ -23,10 +23,9 @@ const nomeMonstro=k=>(BOSS[k]||KIND[k]).n;
 
 /* ---------- reputação e economia regional ---------- */
 const REINOS={campos:'Alvora',neve:'Geada',deserto:'Sahir',brasa:'Brasa',luna:'Lunaris'};
-const DE_REINO={campos:'campos',floresta:'campos',pantano:'campos',montanha:'campos',castelo:'campos',caverna:'campos',neve:'neve',deserto:'deserto',brasa:'brasa',luna:'luna'};
 const MERCADO={campos:1,neve:1.12,deserto:1.22,brasa:.9,luna:1.08};
 const NIVEL_REP=[['Desconhecido',0,0],['Conhecido',40,.05],['Respeitado',150,.1],['Herói',400,.2]];
-const reinoDe=(x,y)=>DE_REINO[region(x/T|0,y/T|0)];
+const reinoDe=()=>P.mapa;
 const nivelRep=k=>[...NIVEL_REP].reverse().find(n=>(P.rep[k]||0)>=n[1]);
 const precoLocal=(n,v)=>{const k=reinoDe(n.x,n.y);return Math.max(1,Math.round(v*MERCADO[k]*(1-nivelRep(k)[2])))};
 const payBase=pay;
@@ -37,7 +36,6 @@ chat=function(n){chatBase(n);const k=reinoDe(n.x,n.y),r=nivelRep(k)[0],p=$('dlg'
  p.textContent=fala+(P.morga==='destruida'&&k==='luna'?'\nDizem que você não teve piedade da bruxa...':'')+(P.morga==='poupada'&&k==='campos'?'\nPoupar Morga ainda divide opiniões por aqui.':'')+'\nSua fama em '+REINOS[k]+': '+r};
 
 /* ---------- montaria e companheiros ---------- */
-NPCS.push(npc('tina','Cavalariça Tina',141,119.5,'#8a6a3a','estabulo'));
 const BICHOS={lobo:['Lobo companheiro',450,'Ataca inimigos próximos'],coruja:['Coruja curandeira',600,'Recupera sua vida aos poucos']};
 let montado=false,pet={x:0,y:0,cd:0};
 function montar(){if(!P.cavalo)return toast('Compre um cavalo com a Tina, em Alvora');if(naCava!==null)return toast('O cavalo não entra em cavernas');montado=!montado;beep(montado?300:200,.2,'triangle',.06)}
@@ -69,9 +67,9 @@ const CONQ=[
  ['chefe','Caça-gigantes','Derrote um chefe',()=>MINIS.some(b=>P.f[b]),200,'Caça-gigantes'],
  ['reliquias','Portador das relíquias','Reúna todas as relíquias',()=>aberto(),600,'Portador'],
  ['rei','Fim do eclipse','Derrote o Rei Sombrio',()=>!!P.f.rei,1500,'Libertador'],
- ['cavas','Espeleólogo','Visite as 5 cavernas',()=>CAVAS.every((c,i)=>P.achados['c'+i]),300,'Espeleólogo'],
- ['ruinas','Arqueólogo','Encontre as 5 ruínas secretas',()=>SEGREDOS.every((s,i)=>P.achados['s'+i]),500,'Arqueólogo'],
- ['viajante','Viajante dos reinos','Ative as 5 pedras de viagem',()=>VILAS.every((v,i)=>P.wp[i]),300,'Andarilho'],
+ ['cavas','Espeleólogo','Visite as 10 cavernas',()=>achou('c')>=10,600,'Espeleólogo'],
+ ['ruinas','Arqueólogo','Encontre as 15 ruínas secretas',()=>achou('s')>=15,900,'Arqueólogo'],
+ ['viajante','Viajante dos reinos','Ative 15 pedras de viagem',()=>Object.keys(P.wp).length>=15,500,'Andarilho'],
  ['pescador','Pescador paciente','Pesque 20 peixes',()=>P.pescados>=20,150,'Pescador'],
  ['cavaleiro','Sela própria','Compre um cavalo',()=>P.cavalo,50,'Cavaleiro errante'],
  ['heroi','Herói de um reino','Seja Herói em um reino',()=>Object.keys(REINOS).some(k=>nivelRep(k)[0]==='Herói'),500,'Herói'],
@@ -91,7 +89,7 @@ const RECEITAS=[['Peixe assado','2 peixes: recupera toda a vida',0,{peixe:2},()=
  ['Ensopado do caçador','1 peixe + 2 ervas: +20% de dano por 2 min',1,{peixe:1,erva:2},()=>{P.comida=120}],
  ['Chá lunar','3 ervas: recupera toda a mana',2,{erva:3},()=>{P.mp=maxMp()}],
  ['Banquete real','4 peixes + 4 ervas: vida, mana e +20% de dano por 5 min',4,{peixe:4,erva:4},()=>{P.hp=maxHp();P.mp=maxMp();P.comida=300}]];
-const ruinas=()=>SEGREDOS.filter((s,i)=>P.achados['s'+i]).length;
+const achou=l=>Object.keys(P.achados).filter(k=>k[0]===l&&k.length>2).length,ruinas=()=>achou('s');
 
 /* ---------- lojas novas: estábulo e encantamentos ---------- */
 const lojaRpg=shopOpts;
@@ -102,7 +100,6 @@ shopOpts=function(n){const o=lojaRpg(n);
  return o.map(([l,fn])=>[l.replace(/· (\d+)/,(t,v)=>l.startsWith('Vender')||l.includes('+')&&l.startsWith('Vender')?t:'· '+precoLocal(n,+v)),fn])};
 
 /* ---------- rotinas dos moradores ---------- */
-for(const n of NPCS){n.x0=n.x;n.y0=n.y}
 function rotinas(dt){const t=(clock%DAY)/DAY,noite=t>.62&&t<.92;
  for(const n of NPCS){if(n.role||dist(P.x,P.y,n.x,n.y)>700)continue;let tx=n.x0,ty=n.y0;
   if(n.id==='nara'){tx+=Math.sin(clock*.25)*90}else if(n.id==='bia'){if(noite){tx-=60;ty+=80}else{tx+=Math.cos(clock*.6)*55;ty+=Math.sin(clock*.9)*30}}
@@ -154,7 +151,7 @@ PAGINAS.heroi=c=>{heroiPag(c);c.append(el('h3','Montaria e companheiro'));c.appe
  for(const k in BICHOS)if(P.pets[k])c.append(linha(BICHOS[k][0],BICHOS[k][2],bt(P.pet===k?'Dispensar':'Chamar',()=>{P.pet=P.pet===k?null:k;abrirMenu()})));
  c.append(el('p','Arma encantada: '+(P.encanto||'não')))};
 const invPag=PAGINAS.inv;
-PAGINAS.inv=c=>{invPag(c);c.append(el('h2','Cozinha'),el('p','Peixes '+P.peixe+' · Ervas '+P.erva+'. Pesque chegando à beira da água e tocando em Pescar. Ruínas secretas ensinam receitas ('+ruinas()+'/5).'));
+PAGINAS.inv=c=>{invPag(c);c.append(el('h2','Cozinha'),el('p','Peixes '+P.peixe+' · Ervas '+P.erva+'. Pesque chegando à beira da água e tocando em Pescar. Ruínas secretas ensinam receitas ('+ruinas()+'/15).'));
  for(const [n,d,req,custo,fn] of RECEITAS){if(ruinas()<req){c.append(linha('Receita desconhecida','Descubra '+req+' ruína(s)'));continue}
   c.append(linha(n,d,bt('Cozinhar',()=>{for(const k in custo)P[k]-=custo[k];fn();toast(n+' pronto');abrirMenu()},Object.entries(custo).some(([k,v])=>P[k]<v))))}};
 const optPag=PAGINAS.opt;

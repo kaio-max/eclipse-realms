@@ -30,6 +30,7 @@ button:focus-visible{outline:2px solid var(--gold)}
 #rot{position:absolute;inset:0;background:var(--ink);display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;text-align:center;padding:16px;font-size:18px;z-index:5}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex}#rot.skip{display:none}}
 /* habilidades e telas */
+#viagem{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;background:#07060c;color:var(--gold);font:28px 'Pirata One',serif;animation:entra .4s}
 #blq{right:170px;bottom:128px;width:66px!important;height:40px!important;border-radius:20px!important;font-size:11px!important}#tela nav button{font-size:12px}
 #pad{width:270px;height:170px;transform-origin:bottom right}
 #mag{right:92px;bottom:2px}#roll{right:8px;bottom:90px}#s2{right:80px;bottom:68px}#s3{right:6px;bottom:152px;height:54px!important;width:54px!important}#pot{right:154px;bottom:2px}#mpot{right:148px;bottom:66px}#talk{right:92px;bottom:136px}
@@ -54,6 +55,7 @@ input{font:16px sans-serif;padding:7px;background:#000a;color:var(--fg);border:2
 <div id="toast"></div>
 <div id="pad"><button id="atk">Atacar</button><button id="roll">Rolar</button><button id="mag">1</button><button id="s2">2</button><button id="s3">3</button><button id="pot">Vida</button><button id="mpot">Mana</button><button id="talk">Conversar</button><button id="blq">Bloquear</button></div>
 <div id="dlg" hidden></div>
+<div id="viagem" hidden></div>
 <div id="tela" hidden></div>
 <div id="menu"><h1>Eclipse Realms</h1><p>Cinco reinos. Um rei que não quer morrer.</p><button id="jogar">Começar jornada</button><button id="novo">Novo jogo</button></div>
 <div id="rot"><b>Vire o celular</b><span>Eclipse Realms é jogado com o celular deitado.</span><button id="skip">Jogar em pé mesmo</button></div>
@@ -66,68 +68,29 @@ let seed=11;const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647;
 const mkc=(w,h)=>{const c=document.createElement('canvas');c.width=w;c.height=h;return[c,c.getContext('2d')]};
 
 /* ---------- mundo ---------- */
-const ARENAS={lobo:[118,142],golem:[176,60],bruxa:[150,190],yeti:[34,25],dragao:[266,25],cervo:[34,200],escorpiao:[266,198],rei:[150,18]};
-const region=(x,y)=>y>=220?'caverna':y<46&&x>=104&&x<=196?'castelo':x<105?(y<112?'neve':'luna'):x>195?(y<112?'brasa':'deserto'):y<80?'montanha':y>166?'pantano':x<130?'floresta':'campos';
+const ARENAS={};
+let region=()=>'campos';
 const NOMES={castelo:'Castelo das Cinzas',neve:'Reino de Geada',luna:'Reino de Lunaris',brasa:'Reino de Brasa',deserto:'Reino de Sahir',floresta:'Floresta Velha de Alvora',montanha:'Serra de Ferro',pantano:'Pântano Turvo',campos:'Reino de Alvora',caverna:'Cavernas'};
-const VILAS=[{n:'Alvora, a capital verde',k:'campos',x:150,y:115,rx:16,ry:11},{n:'Geada, a cidade de gelo',k:'neve',x:50,y:62,rx:14,ry:11},{n:'Sahir, a cidade dourada',k:'deserto',x:250,y:165,rx:14,ry:11},{n:'Brasa, a forja do mundo',k:'brasa',x:250,y:62,rx:14,ry:11},{n:'Lunaris, o bosque encantado',k:'luna',x:50,y:165,rx:14,ry:11}];
-const vilaEm=(x,y)=>VILAS.find(v=>Math.abs(x-v.x)<=v.rx&&Math.abs(y-v.y)<=v.ry);
-const ROADS=[[50,115,250,115],[50,25,50,200],[250,25,250,198],[150,18,150,190],[50,62,62,62],[34,25,50,25],[250,25,266,25],[34,200,50,200],[250,198,266,198],[118,115,118,142],[150,60,176,60]];
+const VILAS=[];
+let vilaEm=(x,y)=>VILAS.find(v=>Math.abs(x-v.x)<=v.rx&&Math.abs(y-v.y)<=v.ry);
+const ROADS=[];
 const road=(x,y)=>ROADS.some(([a,b,c,d])=>x>=a-1&&x<=c+1&&y>=b-1&&y<=d+1);
 const arena=(x,y)=>Object.values(ARENAS).some(a=>dist(x,y,a[0],a[1])<9);
 const GROUND={castelo:'#453f4e',neve:'#dbe7f0',floresta:'#35612f',montanha:'#8b7b66',deserto:'#dcbb70',pantano:'#4f5c39',campos:'#589341',brasa:'#3a2b2b',luna:'#25335a',caverna:'#4a4038'};
 /* 0 chão 1 estrada 2 árvore 3 água 4 rocha 8 muro 9 casa 10 portão 11 praça 12 cacto 13 lava 14 cogumelo gigante 15 cristal */
 const map=[],deco=[],props=[];
 const noise=(x,y)=>Math.sin(x*.19+Math.sin(y*.11)*2)+Math.sin(y*.23+Math.sin(x*.07)*3);
-for(let y=0;y<H;y++){map[y]=[];for(let x=0;x<W;x++){
- const r=region(x,y),n=rnd(),q=noise(x,y);let t=0;
- if(y>=220)t=8;
- else if(road(x,y))t=1;
- else if(!arena(x,y)&&!vilaEm(x,y)){
-  if(r==='campos')t=q>1.65?3:n<.045?(n<.032?2:4):0;
-  else if(r==='floresta')t=n<.17?2:0;
-  else if(r==='neve')t=q>1.6?3:n<.09?(n<.065?2:n<.08?4:15):0;
-  else if(r==='montanha')t=n<.12?4:n<.14?2:0;
-  else if(r==='deserto')t=q>1.75?3:n<.055?(n<.025?12:n<.04?4:2):0;
-  else if(r==='pantano')t=q>1.2?3:n<.1?2:0;
-  else if(r==='brasa')t=q>1.25?13:n<.09?(n<.06?4:2):0;
-  else if(r==='luna')t=q>1.65?3:n<.14?(n<.07?2:n<.11?14:15):0;
-  else if(r==='castelo')t=n<.045?8:0;}
- if(y<220&&(x<2||y<2||x>W-3||y>217))t=r==='castelo'?8:r==='montanha'||r==='deserto'||r==='brasa'?4:2;
- if(((y===44||y===45)&&x>=103&&x<=197)||((x===103||x===104||x===196||x===197)&&y<46))t=8;
- if((y===44||y===45)&&x>=149&&x<=151)t=10;
- if(vilaEm(x,y)&&t===1)t=11;
- map[y][x]=t;}}
+for(let y=0;y<H;y++)map[y]=new Array(W).fill(0);
 function building(x,y,w,h,style,sign,palace){for(let j=0;j<h;j++)for(let i=0;i<w;i++)map[y+j][x+i]=9;props.push({type:palace?'palace':'house',x:x*T,y:y*T,w:w*T,h:h*T,style,sign,by:(y+h)*T})}
-for(const v of VILAS){const {x,y,k}=v;
- building(x-12,y-9,8,5,k,'Palácio',1);building(x+3,y-8,5,4,k,'Loja');building(x-8,y+4,5,4,k,'Ferreiro');building(x+3,y+4,5,4,k,'Estalagem');
- if(k==='campos')building(x+10,y+4,5,4,k,'Alquimia');
- props.push({type:'stone',x:(x+8)*T,y:(y-2)*T,by:(y-2)*T+10,v},{type:'fountain',x:(x-4)*T,y:(y-2.4)*T,by:(y-2.4)*T+14,style:k});
- for(const [i,j] of [[-2,-4],[2.9,-3],[-2,3],[2.9,2.6]])props.push({type:'torch',x:(x+i)*T,y:(y+j)*T,by:(y+j)*T+6});
- for(const [i,j] of [[-13,-2],[13,-2],[-13,8],[13,8]])props.push({type:'banner',x:(x+i)*T,y:(y+j)*T,by:(y+j)*T+10,style:k})}
-props.push({type:'board',x:156.5*T,y:118.3*T,by:118.3*T+8});
-for(const [x,y] of [[147,46],[153,46],[143,25],[157,25]])props.push({type:'torch',x:x*T+16,y:y*T+16,by:y*T+22});
-
 const npc=(id,n,x,y,c,role,extra)=>({id,n,x:x*T,y:y*T,c,role,...extra});
-const A=VILAS[0];
-const NPCS=[
- npc('anciao','Ancião Bertran',148,117.5,'#8a5fb0'),
- npc('aldric','Rei Aldric',142,111.6,'#a8322e','',{crown:1}),
- npc('mercador','Mercador Tobias',155.5,111.8,'#b5563f','loja'),
- npc('gorm','Ferreiro Gorm',144.5,123.8,'#8a5a36','forja'),
- npc('berta','Dona Berta',155.5,123.8,'#c28a3a','estalagem'),
- npc('lia','Alquimista Lia',162.5,123.8,'#3f9d74','alquimia'),
- npc('rui','Caçador Rui',146,118,'#6f7f36'),
- npc('nara','Guarda Nara',153,111.5,'#5878a8','',{helm:1}),
- npc('mural','Mural de caçadas',156.5,119,'','mural'),
- npc('bia','Menina Bia',153.5,117.5,'#e07fa0')];
+const NPCS=[];
 const CORTE={neve:[['elin','Rainha Elin','#6fa8d6'],['olaf','Olaf, o mercador','#7d5c4a'],['yrsa','Ferreira Yrsa','#4f7d9c'],['frida','Estalajadeira Frida','#9c6a7a'],['bardo_n','Bardo Sven','#4a8a80']],
  deserto:[['karim','Rei Karim','#c9972f'],['samira','Samira, a mercadora','#c0703c'],['zahir','Ferreiro Zahir','#2f8c8f'],['nadia','Estalajadeira Nádia','#8c4a8f'],['bardo_d','Contador Idris','#e0d2a8']],
  brasa:[['vulkan','Senhor Vulkan','#8f2a1c'],['cinza','Mercadora Cinza','#6b5a66'],['durin','Mestre Ferreiro Durin','#a8501f'],['rosa','Estalajadeira Rosa','#b0565a'],['bardo_b','Mineiro Toco','#7a6a4a']],
  luna:[['selene','Rainha Selene','#7a5fd0'],['pip','Mercador Pip','#3f9d9a'],['ilmar','Ferreiro Ilmar','#566fb8'],['moira','Estalajadeira Moira','#8f5f9f'],['bardo_l','Sábia Nyra','#9fb8e0']]};
-for(const v of VILAS.slice(1))CORTE[v.k].forEach(([id,n,c],i)=>{const [x,y]=[[-8,-3.4],[5.5,-3.2],[-5.5,8.8],[5.5,8.8],[3,2.4]][i];NPCS.push(npc(id,n,v.x+x,v.y+y,c,['','loja','forja','estalagem',''][i],{crown:i===0}))});
 
 /* ---------- estado ---------- */
-const novo=()=>({v:3,x:150*T,y:117*T,hp:100,mp:50,lv:1,xp:0,gold:50,pots:3,mpots:1,sw:1,ar:0,q:{},k:{},f:{},got:{},erva:0,minerio:0,wp:{0:1},own:{espada:1},weapon:'espada',acc:{},som:1});
+const novo=()=>({v:3,x:150*T,y:117*T,hp:100,mp:50,lv:1,xp:0,gold:50,pots:3,mpots:1,sw:1,ar:0,q:{},k:{},f:{},got:{},erva:0,minerio:0,wp:{campos0:1},own:{espada:1},weapon:'espada',acc:{},som:1});
 let P=novo();try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.q){P={...P,...s};if(s.v!==3){P.v=3;P.x=150*T;P.y=117*T;P.got={};P.wp={0:1}}}}catch(e){}
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(P))}catch(e){}};
 const maxHp=()=>RPG.hp(),maxMp=()=>RPG.mp(),need=()=>40+P.lv*35;
@@ -277,7 +240,7 @@ const MC={13:'#ff6a1f',14:'#b05ac0',15:'#8fe8ff',1:'#d8c08a',2:'#1f4a22',3:'#2f6
 const [mapa,mg]=mkc(W*2,H*2);
 for(let y=0;y<H;y++)for(let x=0;x<W;x++){mg.fillStyle=MC[map[y][x]]||GROUND[region(x,y)];mg.fillRect(x*2,y*2,2,2)}
 function dots(c,s,ox,oy){const d=(x,y,col,r)=>{c.fillStyle=col;c.fillRect(x*s-ox-r,y*s-oy-r,r*2,r*2)};
- for(const v of VILAS)d(v.x,v.y,'#fff',2);for(const id in BOSS)if(!P.f[id])d(...ARENAS[id],'#ff3b30',3);d(P.x/T,P.y/T,'#ffe000',3)}
+ for(const v of VILAS)d(v.x,v.y,'#fff',2);for(const id in ARENAS)if(!P.f[id])d(...ARENAS[id],'#ff3b30',3);d(P.x/T,P.y/T,'#ffe000',3)}
 function worldMap(){const tp=VILAS.map((v,i)=>[v,i]).filter(([v,i])=>P.wp[i]).map(([v])=>['Viajar: '+v.n,()=>{P.x=(v.x+2)*T;P.y=(v.y-2)*T;shots=[];for(const f of foes)if(f.boss){f.st='idle';f.hp=f.max;f.x=f.hx;f.y=f.hy}toast(v.n)}]);
  dialog('Mapa do reino','Amarelo: você · Vermelho: chefes · Branco: vilas',tp);
  const [m,c]=mkc(W*2,H*2);c.drawImage(mapa,0,0);dots(c,2,0,0);$('dlg').insertBefore(m,$('dlg').querySelector('p'))}
@@ -352,7 +315,7 @@ function update(dt){
  const tx=P.x/T|0,ty=P.y/T|0,vl=vilaEm(tx,ty),a=vl?vl.n:NOMES[region(tx,ty)];
  if(a!==area){area=a;toast(a);save()}
  if(vl)P.hp=Math.min(maxHp(),P.hp+dt*5);
- VILAS.forEach((o,i)=>{if(!P.wp[i]&&dist(P.x,P.y,(o.x+3)*T,(o.y-3)*T)<44){P.wp[i]=1;toast('Pedra de viagem ativada');beep(700,.5,'sine',.1);save()}});
+ VILAS.forEach(o=>{if(!P.wp[o.id]&&dist(P.x,P.y,(o.x+3)*T,(o.y-3)*T)<44){P.wp[o.id]=1;toast('Pedra de viagem ativada');beep(700,.5,'sine',.1);save()}});
  for(const f of foes){
   f.flash-=dt;
   if(f.dead){f.dead-=dt;if(f.dead<=0){if(f.add)f.gone=1;else if(dist(P.x,P.y,f.hx,f.hy)>18*T){f.dead=0;f.hp=f.max;f.x=f.hx;f.y=f.hy}else f.dead=3}continue}
@@ -371,7 +334,7 @@ function update(dt){
  shots=shots.filter(s=>s.t>0);
  items=items.filter(i=>{if(i.open||dist(P.x,P.y,i.x,i.y)>24)return true;P.got[i.id]=1;beep(990,.15,'triangle',.08);burst(i.x,i.y,'#ffe27a',12);
   if(i.type==='bau'){i.open=true;const gd=25+((i.x*7+i.y)%70|0),p=(i.x|0)%3;P.gold+=gd;if(p===0)P.pots++;if(p===1)P.mpots++;if(p===2)P.minerio++;toast('Baú: '+gd+' ouro e '+['poção de vida','poção de mana','minério'][p]);save();return true}
-  P[i.type]++;toast(i.type==='erva'?'Erva colhida':'Minério coletado');save();return false});
+  P[i.type]++;toast({erva:'Erva colhida',minerio:'Minério coletado',madeira:'Madeira recolhida',tecido:'Tecido encontrado',obsidiana:'Obsidiana extraída'}[i.type]);save();return false});
  for(const e of fx){e.t-=dt;if(e.txt!==undefined)e.y-=28*dt}fx=fx.filter(e=>e.t>0);
  for(const p of parts){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=160*dt*(p.vx?1:0)}parts=parts.filter(p=>p.t>0)}
 
@@ -457,7 +420,7 @@ function banner(p){const {x,y,style}=p,f=Math.sin(time*3+x)*3;E(x,y+10,7,3,'#000
 function prop(p){const {x,y}=p;
  if(p.type==='house')return house(p);if(p.type==='palace')return palace(p);if(p.type==='fountain')return fountain(p);if(p.type==='banner')return banner(p);
  if(p.type==='torch'){R(x-2,y-14,4,20,'#5b3b22');const f=Math.sin(time*11+x)*2;E(x,y-18,5,8+f,'#ff8a2a');E(x,y-16,3,5+f/2,'#ffe27a')}
- if(p.type==='stone'){const on=P.wp[VILAS.indexOf(p.v)];E(x,y+10,16,6,'#0000003a');Pg([[x-11,y+10],[x-8,y-22],[x,y-32],[x+8,y-22],[x+11,y+10]],'#5d6675');O(x,y-10,6,on?'#7fe6ff':'#39424f');if(on)O(x,y-10,11+Math.sin(time*3)*2,'#7fe6ff33')}
+ if(p.type==='stone'){const on=P.wp[p.v.id];E(x,y+10,16,6,'#0000003a');Pg([[x-11,y+10],[x-8,y-22],[x,y-32],[x+8,y-22],[x+11,y+10]],'#5d6675');O(x,y-10,6,on?'#7fe6ff':'#39424f');if(on)O(x,y-10,11+Math.sin(time*3)*2,'#7fe6ff33')}
  if(p.type==='well'){E(x,y+10,22,9,'#0000003a');E(x,y+2,20,12,'#857d72');E(x,y,14,7,'#24506e');R(x-18,y-26,4,28,'#5b3b22');R(x+14,y-26,4,28,'#5b3b22');Pg([[x-24,y-24],[x,y-42],[x+24,y-24]],'#8f4436')}
  if(p.type==='board'){R(x-15,y-4,4,16,'#5b3b22');R(x+11,y-4,4,16,'#5b3b22');R(x-18,y-24,36,24,'#8a6038');for(const [i,j] of [[-13,-20],[2,-18],[-6,-10]])R(x+i,y+j,10,8,'#f0e6cb')}}
 function person(x,y,col,walk,o){o=o||{};const b=Math.sin(walk)*3,side=o.fx||0,back=(o.fy||0)<-.5;
@@ -527,6 +490,9 @@ function draw(){
  for(const i of items){if(i.x<cx-30||i.x>cx+sw+30||i.y<cy-30||i.y>cy+sh+30)continue;add(i.y,()=>{const {x,y}=i;E(x,y+7,10,4,'#00000040');
   if(i.type==='erva'){R(x-1,y-6,2,12,'#1f4d1a');E(x-5,y-3,5,3,'#8fdc62');E(x+5,y-6,5,3,'#8fdc62');O(x,y-10,3,'#f4e06a')}
   else if(i.type==='minerio'){Pg([[x-10,y+6],[x-6,y-5],[x+3,y-8],[x+10,y+6]],'#565b66');Pg([[x-3,y-2],[x+1,y-12],[x+5,y-2]],'#8fe0ff')}
+  else if(i.type==='madeira'){for(const [a,b] of [[-6,2],[4,3],[-1,-5]]){R(x+a-8,y+b-4,17,8,'#7a4a24');O(x+a+9,y+b,4,'#d8ac70')}}
+  else if(i.type==='tecido'){R(x-10,y-6,20,13,'#e8e0c8');R(x-10,y-2,20,3,'#2f8c8f');R(x-10,y+3,20,2,'#c8453d')}
+  else if(i.type==='obsidiana'){Pg([[x-10,y+6],[x-5,y-9],[x+3,y-4],[x+7,y-12],[x+11,y+6]],'#1a1020');Pg([[x-5,y-9],[x-1,y-1],[x-7,y+4]],'#8a5fc0')}
   else{R(x-11,y-6,22,14,'#7a4a24');R(x-11,i.open?y-16:y-10,22,i.open?7:6,'#9a6232');R(x-11,y-2,22,3,'#e3b84b');R(x-2,y-4,4,6,'#ffe27a');if(i.open)R(x-9,y-8,18,4,'#1c1008')}})}
  for(const n of NPCS)add(n.y+(n.role==='mural'?-30:10),()=>{if(n.role!=='mural'){person(n.x,n.y+Math.sin(time*2+n.x)*.6,n.c,0,{hair:n.id==='anciao'?'#ddd':n.role==='forja'?'#8c4a24':'#4a2f1b',helm:n.id==='nara'});if(n.role==='forja'){R(n.x+16,n.y+2,18,6,'#565b66');R(n.x+21,n.y+8,8,6,'#3a3e46');if((time*2|0)%3===0)burst(n.x+25,n.y,'#ffb347',1)}
    label(n.n,n.x,n.y-29,'#f0e6cb')}
@@ -557,7 +523,7 @@ let miniT=0;
 function hud(dt){
  $('hp').style.width=100*Math.max(0,P.hp)/maxHp()+'%';$('mp').style.width=100*P.mp/maxMp()+'%';$('xp').style.width=100*P.xp/need()+'%';
  const set=(id,t)=>{if($(id).textContent!==t)$(id).textContent=t};
- set('lv','Nível '+P.lv+' · '+P.gold+' ouro');set('quest',P.f.rei?'Alvora está livre':!P.q.main?'Fale com o Ancião Bertran':aberto()?'Vá ao castelo, ao norte':'Relíquias '+relics()+'/'+MINIS.length);
+ set('lv','Nível '+P.lv+' · '+P.gold+' ouro');set('quest',P.f.rei?'Alvora está livre':!P.q.main?'Fale com o Ancião Bertran':aberto()?'Vá ao castelo, ao norte de Alvora':'Relíquias '+relics()+'/'+MINIS.length);
  $('talk').classList.toggle('on',!!near());set('pot','Vida '+P.pots);set('mpot','Mana '+P.mpots);
  if((miniT-=dt)<=0){miniT=.2;const s=2,ox=Math.max(0,Math.min(W*2-92,P.x/T*s-46)),oy=Math.max(0,Math.min(H*2-70,P.y/T*s-35));mini.drawImage(mapa,ox,oy,92,70,0,0,92,70);dots(mini,s,ox,oy)}}
 let last=0;
@@ -675,33 +641,16 @@ function tickCombate(dt){buff.dmg-=dt;buff.esc-=dt;for(let i=0;i<3;i++)cds[i]=Ma
  armadilhas=armadilhas.filter(m=>m.t>0)}
 
 /* ---------- cavernas (mapa subterrâneo) e segredos ---------- */
-const CAVAS=[['Catacumbas de Alvora',168,104,'campos'],['Gruta de Cristal',68,54,'neve'],['Tumba de Sahir',232,156,'deserto'],['Minas Ardentes',232,54,'brasa'],['Caverna Lunar',68,156,'luna']];
-const sala=(x0,y0,w,h)=>{for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)map[y][x]=0};
-CAVAS.forEach(([nome,ex,ey],i)=>{const x=6+i*58;
- sala(x,246,14,11);sala(x+5,236,4,10);sala(x+12,249,14,4);sala(x+26,240,16,17);sala(x+32,230,4,10);sala(x+22,222,26,9);
- for(const [a,b] of [[x+29,243],[x+38,252],[x+26,224],[x+43,227]])map[b][a]=15;
- for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(map[ey+dy][ex+dx]!==1)map[ey+dy][ex+dx]=0;
- props.push({type:'cova',x:ex*T+16,y:ey*T+10,by:ey*T+4,i},{type:'saida',x:(x+3)*T,y:253*T,by:253*T,i});
- for(const [a,b] of [[x+2,247],[x+11,247],[x+28,241],[x+40,241],[x+24,224],[x+45,224]])props.push({type:'torch',x:a*T+16,y:b*T+16,by:b*T+22})});
-const SEGREDOS=[[12,100],[96,208],[288,104],[204,208],[140,58]];
-for(const [x,y] of SEGREDOS){for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(map[y+dy]&&map[y+dy][x+dx]!==1)map[y+dy][x+dx]=Math.abs(dx)===3&&dy<2?4:0;props.push({type:'ruina',x:x*T+16,y:(y-2)*T,by:(y-2)*T+8})}
-for(let y=0;y<H;y++)for(let x=0;x<W;x++){mg.fillStyle=MC[map[y][x]]||GROUND[region(x,y)];mg.fillRect(x*2,y*2,2,2)}
+const CAVAS=[],SEGREDOS=[];
 
 let naCava=null,portalCd=0;
 function portais(dt){portalCd-=dt;if(portalCd>0)return;
- for(const p of props){if(p.type==='cova'&&dist(P.x,P.y,p.x,p.y+8)<30){const x=6+p.i*58;naCava=p.i;P.x=(x+7)*T;P.y=253*T;portalCd=1.5;aliados=[];toast(CAVAS[p.i][0]);if(!P.achados['c'+p.i]){P.achados['c'+p.i]=1;hist('Descobriu '+CAVAS[p.i][0]);gain(80,30)}return}
+ for(const p of props){if(p.type==='cova'&&dist(P.x,P.y,p.x,p.y+8)<30){const x=6+p.i*58;naCava=p.i;P.x=(x+7)*T;P.y=253*T;portalCd=1.5;aliados=[];toast(CAVAS[p.i][0]);if(!P.achados['c'+P.mapa+p.i]){P.achados['c'+P.mapa+p.i]=1;hist('Descobriu '+CAVAS[p.i][0]);gain(80,30)}return}
   if(p.type==='saida'&&dist(P.x,P.y,p.x,p.y)<28){const [,ex,ey]=CAVAS[p.i];naCava=null;P.x=ex*T+16;P.y=(ey+2)*T;portalCd=1.5;aliados=[];return}}
- SEGREDOS.forEach(([x,y],i)=>{if(!P.achados['s'+i]&&dist(P.x,P.y,x*T+16,y*T)<80){P.achados['s'+i]=1;toast('Ruína secreta descoberta!');hist('Descobriu uma ruína secreta');gain(150,100);dar(novoItem(3));save()}})}
+ SEGREDOS.forEach(([x,y],i)=>{if(!P.achados['s'+P.mapa+i]&&dist(P.x,P.y,x*T+16,y*T)<80){P.achados['s'+P.mapa+i]=1;toast('Ruína secreta descoberta!');hist('Descobriu uma ruína secreta');gain(150,100);dar(novoItem(3));save()}})}
 
 /* ---------- monstros com nível, saques e eventos ---------- */
 const NIVEL={campos:1,floresta:3,pantano:5,montanha:7,neve:9,deserto:11,brasa:13,luna:15,castelo:18,caverna:12};
-const popularBase=populate;
-populate=function(){preparar();popularBase();aliados=[];armadilhas=[];
- for(const f of foes){f.nv=NIVEL[region(f.x/T|0,f.y/T|0)];if(!f.boss){const k=1+(f.nv-1)*.09;f.hp=f.max=Math.round(f.max*k);f.d=Math.round(f.d*(1+(f.nv-1)*.045));f.xp=Math.round(f.xp*k)}}
- CAVAS.forEach(([,,,reg],i)=>{const x=6+i*58,tipos={campos:['esqueleto','morcego'],neve:['gelo','alfa'],deserto:['escorpiao','esqueleto'],brasa:['diabrete','salamandra'],luna:['espirito','cogumelo']}[reg],nv=[4,10,12,14,16][i];
-  for(let k=0;k<16;k++){const f=mk(tipos[k%2],(x+27+(k*5)%13)*T,(242+(k*3)%13)*T);f.nv=nv;f.hp=f.max=Math.round(f.max*(1+nv*.1));f.xp*=2;foes.push(f)}
-  const g=mk(tipos[1],(x+35)*T,226*T);Object.assign(g,{nv:nv+3,elite:'Guardião: '+CAVAS[i][0],r:24,guardiao:i});g.hp=g.max=g.max*9;g.d=Math.round(g.d*1.4);g.xp*=12;g.g*=12;foes.push(g);
-  if(!P.got['tesouro'+i])items.push({x:(x+35)*T,y:223*T,type:'tesouro',id:'tesouro'+i})})};
 const ferirBase=hurt;
 hurt=function(f,dmg){const vivo=!f.dead;ferirBase(f,dmg);if(!vivo||!f.dead)return;
  P.mortes=(P.mortes||0)+1;if(f.evento)f.gone=1;
@@ -850,10 +799,9 @@ const nomeMonstro=k=>(BOSS[k]||KIND[k]).n;
 
 /* ---------- reputação e economia regional ---------- */
 const REINOS={campos:'Alvora',neve:'Geada',deserto:'Sahir',brasa:'Brasa',luna:'Lunaris'};
-const DE_REINO={campos:'campos',floresta:'campos',pantano:'campos',montanha:'campos',castelo:'campos',caverna:'campos',neve:'neve',deserto:'deserto',brasa:'brasa',luna:'luna'};
 const MERCADO={campos:1,neve:1.12,deserto:1.22,brasa:.9,luna:1.08};
 const NIVEL_REP=[['Desconhecido',0,0],['Conhecido',40,.05],['Respeitado',150,.1],['Herói',400,.2]];
-const reinoDe=(x,y)=>DE_REINO[region(x/T|0,y/T|0)];
+const reinoDe=()=>P.mapa;
 const nivelRep=k=>[...NIVEL_REP].reverse().find(n=>(P.rep[k]||0)>=n[1]);
 const precoLocal=(n,v)=>{const k=reinoDe(n.x,n.y);return Math.max(1,Math.round(v*MERCADO[k]*(1-nivelRep(k)[2])))};
 const payBase=pay;
@@ -864,7 +812,6 @@ chat=function(n){chatBase(n);const k=reinoDe(n.x,n.y),r=nivelRep(k)[0],p=$('dlg'
  p.textContent=fala+(P.morga==='destruida'&&k==='luna'?'\nDizem que você não teve piedade da bruxa...':'')+(P.morga==='poupada'&&k==='campos'?'\nPoupar Morga ainda divide opiniões por aqui.':'')+'\nSua fama em '+REINOS[k]+': '+r};
 
 /* ---------- montaria e companheiros ---------- */
-NPCS.push(npc('tina','Cavalariça Tina',141,119.5,'#8a6a3a','estabulo'));
 const BICHOS={lobo:['Lobo companheiro',450,'Ataca inimigos próximos'],coruja:['Coruja curandeira',600,'Recupera sua vida aos poucos']};
 let montado=false,pet={x:0,y:0,cd:0};
 function montar(){if(!P.cavalo)return toast('Compre um cavalo com a Tina, em Alvora');if(naCava!==null)return toast('O cavalo não entra em cavernas');montado=!montado;beep(montado?300:200,.2,'triangle',.06)}
@@ -896,9 +843,9 @@ const CONQ=[
  ['chefe','Caça-gigantes','Derrote um chefe',()=>MINIS.some(b=>P.f[b]),200,'Caça-gigantes'],
  ['reliquias','Portador das relíquias','Reúna todas as relíquias',()=>aberto(),600,'Portador'],
  ['rei','Fim do eclipse','Derrote o Rei Sombrio',()=>!!P.f.rei,1500,'Libertador'],
- ['cavas','Espeleólogo','Visite as 5 cavernas',()=>CAVAS.every((c,i)=>P.achados['c'+i]),300,'Espeleólogo'],
- ['ruinas','Arqueólogo','Encontre as 5 ruínas secretas',()=>SEGREDOS.every((s,i)=>P.achados['s'+i]),500,'Arqueólogo'],
- ['viajante','Viajante dos reinos','Ative as 5 pedras de viagem',()=>VILAS.every((v,i)=>P.wp[i]),300,'Andarilho'],
+ ['cavas','Espeleólogo','Visite as 10 cavernas',()=>achou('c')>=10,600,'Espeleólogo'],
+ ['ruinas','Arqueólogo','Encontre as 15 ruínas secretas',()=>achou('s')>=15,900,'Arqueólogo'],
+ ['viajante','Viajante dos reinos','Ative 15 pedras de viagem',()=>Object.keys(P.wp).length>=15,500,'Andarilho'],
  ['pescador','Pescador paciente','Pesque 20 peixes',()=>P.pescados>=20,150,'Pescador'],
  ['cavaleiro','Sela própria','Compre um cavalo',()=>P.cavalo,50,'Cavaleiro errante'],
  ['heroi','Herói de um reino','Seja Herói em um reino',()=>Object.keys(REINOS).some(k=>nivelRep(k)[0]==='Herói'),500,'Herói'],
@@ -918,7 +865,7 @@ const RECEITAS=[['Peixe assado','2 peixes: recupera toda a vida',0,{peixe:2},()=
  ['Ensopado do caçador','1 peixe + 2 ervas: +20% de dano por 2 min',1,{peixe:1,erva:2},()=>{P.comida=120}],
  ['Chá lunar','3 ervas: recupera toda a mana',2,{erva:3},()=>{P.mp=maxMp()}],
  ['Banquete real','4 peixes + 4 ervas: vida, mana e +20% de dano por 5 min',4,{peixe:4,erva:4},()=>{P.hp=maxHp();P.mp=maxMp();P.comida=300}]];
-const ruinas=()=>SEGREDOS.filter((s,i)=>P.achados['s'+i]).length;
+const achou=l=>Object.keys(P.achados).filter(k=>k[0]===l&&k.length>2).length,ruinas=()=>achou('s');
 
 /* ---------- lojas novas: estábulo e encantamentos ---------- */
 const lojaRpg=shopOpts;
@@ -929,7 +876,6 @@ shopOpts=function(n){const o=lojaRpg(n);
  return o.map(([l,fn])=>[l.replace(/· (\d+)/,(t,v)=>l.startsWith('Vender')||l.includes('+')&&l.startsWith('Vender')?t:'· '+precoLocal(n,+v)),fn])};
 
 /* ---------- rotinas dos moradores ---------- */
-for(const n of NPCS){n.x0=n.x;n.y0=n.y}
 function rotinas(dt){const t=(clock%DAY)/DAY,noite=t>.62&&t<.92;
  for(const n of NPCS){if(n.role||dist(P.x,P.y,n.x,n.y)>700)continue;let tx=n.x0,ty=n.y0;
   if(n.id==='nara'){tx+=Math.sin(clock*.25)*90}else if(n.id==='bia'){if(noite){tx-=60;ty+=80}else{tx+=Math.cos(clock*.6)*55;ty+=Math.sin(clock*.9)*30}}
@@ -981,7 +927,7 @@ PAGINAS.heroi=c=>{heroiPag(c);c.append(el('h3','Montaria e companheiro'));c.appe
  for(const k in BICHOS)if(P.pets[k])c.append(linha(BICHOS[k][0],BICHOS[k][2],bt(P.pet===k?'Dispensar':'Chamar',()=>{P.pet=P.pet===k?null:k;abrirMenu()})));
  c.append(el('p','Arma encantada: '+(P.encanto||'não')))};
 const invPag=PAGINAS.inv;
-PAGINAS.inv=c=>{invPag(c);c.append(el('h2','Cozinha'),el('p','Peixes '+P.peixe+' · Ervas '+P.erva+'. Pesque chegando à beira da água e tocando em Pescar. Ruínas secretas ensinam receitas ('+ruinas()+'/5).'));
+PAGINAS.inv=c=>{invPag(c);c.append(el('h2','Cozinha'),el('p','Peixes '+P.peixe+' · Ervas '+P.erva+'. Pesque chegando à beira da água e tocando em Pescar. Ruínas secretas ensinam receitas ('+ruinas()+'/15).'));
  for(const [n,d,req,custo,fn] of RECEITAS){if(ruinas()<req){c.append(linha('Receita desconhecida','Descubra '+req+' ruína(s)'));continue}
   c.append(linha(n,d,bt('Cozinhar',()=>{for(const k in custo)P[k]-=custo[k];fn();toast(n+' pronto');abrirMenu()},Object.entries(custo).some(([k,v])=>P[k]<v))))}};
 const optPag=PAGINAS.opt;
@@ -1005,6 +951,193 @@ hud=function(dt){hudRpg(dt);$('mont').hidden=!P.cavalo;$('mont').textContent=mon
 /* ---------- dados novos no save ---------- */
 const prepararBase=preparar;
 preparar=function(){const d={best:{},conq:{},titulo:'',rep:{},cavalo:0,pets:{},pet:null,peixe:0,pescados:0,comida:0,encanto:null};for(const k in d)if(P[k]===undefined)P[k]=d[k];if(P.opt&&P.opt.dif===undefined)P.opt.dif=1;prepararBase();if(P.opt.dif===undefined)P.opt.dif=1;montado=false;pesca=null};
+preparar();
+/* ===== Cinco mapas separados: geração, portos, passagens, vilas, cavernas e viagem =====
+   Só o reino atual fica na memória. Cada mapa tem 300 × 220 de superfície e a faixa de cavernas. */
+
+const ORDEM=['campos','neve','deserto','brasa','luna'];
+const nomeReino=k=>REINOS[k];
+/* zonas de cada reino: [condição, região]; a última é o padrão. b = borda irregular */
+const ZONAS={
+ campos:(x,y,b)=>y<46&&x>=104&&x<=196?'castelo':y+b<62?'montanha':x+b<112?'floresta':y+b>165?'pantano':x+b>228?'montanha':'campos',
+ neve:(x,y,b)=>x+b>205&&y+b<100?'montanha':y+b>172&&x<110?'floresta':'neve',
+ deserto:(x,y,b)=>dist(x,y,70,160)+b<32?'campos':x+b<78||y+b<40?'montanha':'deserto',
+ brasa:(x,y,b)=>x+b>220?'montanha':y+b<50&&x+b<95?'castelo':'brasa',
+ luna:(x,y,b)=>y+b>168?'pantano':x+b>215&&y+b<105?'floresta':'luna'};
+const MAPAS={
+ campos:{capital:'Alvora, a capital verde',vilas:[['Vila do Moinho',66,88],['Aldeia do Charco',214,184]],
+  chefes:{lobo:[50,120],golem:[244,44],bruxa:[108,194],rei:[150,18]},
+  cavas:[['Catacumbas de Alvora',196,90,['esqueleto','morcego'],5],['Toca das Aranhas',52,170,['aranha','slime'],7]],
+  ruinas:[[24,30],[270,200],[96,58]],saidas:{ida:'oeste'},
+  bichos:[['campos','slime',60],['campos','lobo',14],['floresta','lobo',50],['floresta','aranha',34],['pantano','aranha',26],['pantano','slime',26],['montanha','morcego',34],['montanha','esqueleto',24],['montanha','bandido',12],['castelo','esqueleto',40],['castelo','gelo',8],['castelo','diabrete',8]],
+  coisas:[['floresta','erva',18],['pantano','erva',12],['montanha','minerio',18],['floresta','madeira',16],['campos','bau',14],['floresta','bau',10],['montanha','bau',10],['pantano','bau',8],['castelo','bau',6]]},
+ neve:{capital:'Geada, a cidade de gelo',vilas:[['Refúgio Branco',62,52],['Vila dos Caçadores',216,178]],
+  chefes:{yeti:[52,188]},cavas:[['Gruta de Cristal',92,92,['gelo','alfa'],11],['Fenda Gelada',236,68,['gelo','morcego'],13]],
+  ruinas:[[30,30],[250,28],[130,200]],saidas:{volta:'leste',ida:'sul'},
+  bichos:[['neve','alfa',110],['neve','gelo',80],['neve','morcego',20],['montanha','morcego',26],['montanha','esqueleto',26],['floresta','lobo',24]],
+  coisas:[['neve','minerio',20],['floresta','erva',10],['neve','bau',26],['montanha','bau',12],['floresta','bau',6]]},
+ deserto:{capital:'Sahir, a cidade dourada',vilas:[['Oásis de Amir',84,150],['Posto das Caravanas',222,58]],
+  chefes:{escorpiao:[238,184]},cavas:[['Tumba de Sahir',196,150,['esqueleto','escorpiao'],14],['Cisterna Seca',96,70,['escorpiao','morcego'],15]],
+  ruinas:[[40,28],[268,30],[130,196]],saidas:{volta:'norte',ida:'leste'},
+  bichos:[['deserto','escorpiao',110],['deserto','bandido',70],['deserto','esqueleto',30],['montanha','morcego',30],['montanha','bandido',20],['campos','slime',16]],
+  coisas:[['campos','erva',12],['montanha','minerio',18],['deserto','tecido',16],['deserto','bau',28],['montanha','bau',10],['campos','bau',6]]},
+ brasa:{capital:'Brasa, a forja do mundo',vilas:[['Vila das Cinzas',76,168],['Forte Obsidiana',212,54]],
+  chefes:{dragao:[244,184]},cavas:[['Minas Ardentes',104,70,['diabrete','salamandra'],18],['Coração do Vulcão',200,150,['salamandra','esqueleto'],19]],
+  ruinas:[[30,28],[262,26],[120,198]],saidas:{volta:'oeste',ida:'norte'},
+  bichos:[['brasa','diabrete',100],['brasa','salamandra',90],['brasa','morcego',30],['montanha','esqueleto',34],['montanha','bandido',16],['castelo','esqueleto',30]],
+  coisas:[['brasa','minerio',24],['brasa','obsidiana',16],['brasa','bau',26],['montanha','bau',10],['castelo','bau',8]]},
+ luna:{capital:'Lunaris, o bosque encantado',vilas:[['Vilarejo das Luzes',70,66],['Clareira Antiga',230,152]],
+  chefes:{cervo:[52,170]},cavas:[['Caverna Lunar',100,142,['espirito','cogumelo'],21],['Raízes do Mundo',214,70,['cogumelo','aranha'],22]],
+  ruinas:[[30,28],[266,26],[260,196]],saidas:{volta:'sul'},
+  bichos:[['luna','cogumelo',100],['luna','espirito',90],['luna','aranha',30],['pantano','aranha',26],['pantano','slime',20],['floresta','lobo',34]],
+  coisas:[['luna','erva',20],['pantano','erva',8],['luna','bau',30],['pantano','bau',8],['floresta','bau',8]]}};
+
+/* níveis por mapa */
+const NIVEIS={campos:{campos:1,floresta:3,pantano:5,montanha:7,castelo:18},neve:{neve:10,montanha:11,floresta:9},deserto:{deserto:13,montanha:14,campos:12},brasa:{brasa:17,montanha:18,castelo:19},luna:{luna:20,pantano:21,floresta:19}};
+
+/* ---------- viagem entre reinos ---------- */
+const VIAGEM={
+ campos:{tipo:'barco',quem:'Capitã Marta',boss:'lobo',item:'madeira',n:8,texto:'Meu barco está com o casco rachado, e Fenra ataca quem vai buscar madeira. Derrote a loba e traga 8 madeiras da Floresta Velha.'},
+ neve:{tipo:'passagem',quem:'Guardião Torvald',boss:'yeti',mob:'alfa',n:12,texto:'O desfiladeiro ao sul está fechado. Derrube o yeti Urgan e 12 lobos brancos, e eu abro o portão para Sahir.'},
+ deserto:{tipo:'barco',quem:'Mestre Farid',boss:'escorpiao',item:'tecido',n:8,texto:'Sem velas não há mar. Traga 8 tecidos espalhados pelas dunas e acabe com a rainha Skarra, que ronda o cais.'},
+ brasa:{tipo:'passagem',quem:'Vigia Brenna',boss:'dragao',item:'obsidiana',n:8,texto:'A ponte antiga para Lunaris precisa de 8 obsidianas. E ninguém atravessa enquanto o dragão Ignar voar.'}};
+const PONTOS={oeste:[16,115],leste:[283,115],norte:[150,10],sul:[150,208]};
+
+/* ---------- moradores das vilas e suas missões ---------- */
+const VILEIROS={campos:[['slime',12,'Moleiro Bento','Gosmas estragam a farinha.'],['aranha',10,'Pescadora Ilda','Aranhas rasgam minhas redes.']],
+ neve:[['gelo',10,'Lenhadora Sigrid','Os elementais apagam nossas fogueiras.'],['alfa',12,'Rastreador Ulf','A alcateia branca cercou a vila.']],
+ deserto:[['escorpiao',12,'Aguadeiro Samir','Escorpiões tomaram o poço.'],['bandido',10,'Escriba Leila','Os bandidos levaram os registros.']],
+ brasa:[['salamandra',12,'Ferreiro Osk','Salamandras comem o carvão.'],['diabrete',12,'Sentinela Mira','Diabretes rondam o forte à noite.']],
+ luna:[['cogumelo',12,'Herbalista Fern','Os cogumelos acordaram furiosos.'],['espirito',12,'Vigia Lume','Os espíritos apagam as lanternas.']]};
+ORDEM.forEach((k,m)=>VILEIROS[k].forEach(([mob,n,nome,fala],i)=>{const id='v_'+k+i,xp=140+m*110+i*40,ouro=100+m*80;
+ Q[id]={t:fala.replace(/\.$/,''),ask:fala+' Derrote '+n+' criaturas do tipo '+KIND[mob].n+'.',mob,prog:kills(id,mob,n),done:'A vila respira de novo. Obrigado.',rw:()=>{gain(xp,ouro);P.pots+=2;P.rep[k]=(P.rep[k]||0)+30},rt:'2 poções, '+xp+' XP, '+ouro+' ouro e fama'};
+ PESSOAL[id]='Vivo aqui desde que nasci. Vila pequena, problema grande.'}));
+
+/* ---------- geração ---------- */
+function assentamento(v,k,grande){const {x,y}=v;
+ if(grande){building(x-12,y-9,8,5,k,'Palácio',1);building(x+3,y-8,5,4,k,'Loja');building(x-8,y+4,5,4,k,'Ferreiro');building(x+3,y+4,5,4,k,'Estalagem');if(k==='campos')building(x+10,y+4,5,4,k,'Alquimia')}
+ else{building(x-7,y-6,4,3,k,'Loja');building(x+3,y-6,4,3,k,'Estalagem');building(x-7,y+3,4,3,k,'Casa')}
+ props.push({type:'stone',x:(x+(grande?8:6))*T,y:(y-2)*T,by:(y-2)*T+10,v},{type:'fountain',x:(x-4)*T,y:(y-2.4)*T,by:(y-2.4)*T+14,style:k});
+ for(const [i,j] of [[-2,-4],[2.9,-3],[-2,3],[2.9,2.6]])props.push({type:'torch',x:(x+i)*T,y:(y+j)*T,by:(y+j)*T+6});
+ if(grande)for(const [i,j] of [[-13,-2],[13,-2],[-13,8],[13,8]])props.push({type:'banner',x:(x+i)*T,y:(y+j)*T,by:(y+j)*T+10,style:k})}
+let mapaPronto=null;
+function carregar(k){const m=MAPAS[k];mapaPronto=k;seed=1000+ORDEM.indexOf(k)*977;
+ /* povoados */
+ VILAS.length=0;VILAS.push({n:m.capital,k,x:150,y:115,rx:16,ry:11});m.vilas.forEach(([n,x,y])=>VILAS.push({n,k,x,y,rx:9,ry:8}));VILAS.forEach((v,i)=>v.id=k+i);
+ for(const id in ARENAS)delete ARENAS[id];Object.assign(ARENAS,m.chefes);
+ CAVAS.length=0;CAVAS.push(...m.cavas);SEGREDOS.length=0;SEGREDOS.push(...m.ruinas);
+ region=(x,y)=>y>=220?'caverna':ZONAS[k](x,y,Math.sin(x*.13)*5+Math.sin(y*.17)*5);
+ /* estradas em L entre a capital e tudo que importa */
+ const destinos=[...m.vilas.map(([,x,y])=>[x,y]),...Object.values(m.chefes),...m.cavas.map(c=>[c[1],c[2]]),...Object.values(m.saidas).map(l=>PONTOS[l])];
+ ROADS.length=0;ROADS.push([118,115,182,115],[150,104,150,128]);
+ for(const [x,y] of destinos){const reto=Math.abs(x-150)<=2;if(reto)ROADS.push([150,Math.min(y,115),150,Math.max(y,115)]);else ROADS.push([Math.min(x,150),115,Math.max(x,150),115],[x,Math.min(y,115),x,Math.max(y,115)])}
+ const lados=Object.values(m.saidas),mar=VIAGEM[k]?.tipo==='barco'?m.saidas.ida:null,anterior=ORDEM[ORDEM.indexOf(k)-1],marVolta=anterior&&VIAGEM[anterior].tipo==='barco'?m.saidas.volta:null;
+ const costas=[mar,marVolta].filter(Boolean),agua=(x,y)=>costas.some(l=>{const o=Math.sin(y*.21)*3+Math.sin(x*.19)*3;return l==='oeste'?x<15+o:l==='leste'?x>284+o:false});
+ const serra=(x,y)=>lados.some(l=>!costas.includes(l)&&(l==='norte'?y<18&&Math.abs(x-150)<40:l==='sul'?y>200&&Math.abs(x-150)<40:l==='oeste'?x<18:x>281));
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){
+  const r=region(x,y),n=rnd(),q=noise(x,y);let t=0;
+  if(y>=220)t=8;
+  else if(road(x,y))t=vilaEm(x,y)?11:1;
+  else if(agua(x,y))t=3;
+  else if(serra(x,y))t=4;
+  else if(!arena(x,y)&&!vilaEm(x,y)){
+   if(r==='campos')t=q>1.65?3:n<.045?(n<.032?2:4):0;
+   else if(r==='floresta')t=n<.17?2:0;
+   else if(r==='neve')t=q>1.6?3:n<.09?(n<.065?2:n<.08?4:15):0;
+   else if(r==='montanha')t=n<.12?4:n<.14?2:0;
+   else if(r==='deserto')t=q>1.75?3:n<.055?(n<.025?12:n<.04?4:2):0;
+   else if(r==='pantano')t=q>1.2?3:n<.1?2:0;
+   else if(r==='brasa')t=q>1.25?13:n<.09?(n<.06?4:2):0;
+   else if(r==='luna')t=q>1.65?3:n<.14?(n<.07?2:n<.11?14:15):0;
+   else if(r==='castelo')t=n<.045?8:0}
+  if(y<220&&(x<2||y<2||x>W-3||y>217)&&t!==3)t=4;
+  if(k==='campos'){if(((y===44||y===45)&&x>=103&&x<=197)||((x===103||x===104||x===196||x===197)&&y<46))t=8;if((y===44||y===45)&&x>=149&&x<=151)t=10}
+  map[y][x]=t}
+ /* casas, portos, ruínas, cavernas */
+ props.length=0;VILAS.forEach((v,i)=>assentamento(v,k,i===0));
+ if(k==='campos'){props.push({type:'board',x:156.5*T,y:118.3*T,by:118.3*T+8});for(const [x,y] of [[147,46],[153,46],[143,25],[157,25]])props.push({type:'torch',x:x*T+16,y:y*T+16,by:y*T+22})}
+ for(const [sent,lado] of Object.entries(m.saidas)){const [x,y]=PONTOS[lado],barco=costas.includes(lado);
+  for(let dy=-3;dy<=3;dy++)for(let dx=-5;dx<=5;dx++){const tx=x+dx,ty=y+dy;if(tx<2||ty<2||tx>W-3||ty>217)continue;if(!barco)map[ty][tx]=Math.abs(dx)<=3?11:map[ty][tx]}
+  if(barco){const s=lado==='oeste'?-1:1;for(let i=-3;i<=7;i++)for(let dy=-1;dy<=1;dy++){const tx=x+i*s;if(tx>1&&tx<W-2)map[y+dy][tx]=11}props.push({type:'barco',x:(x+9*s)*T,y:(y+2)*T,by:(y+2)*T,s})}
+  else props.push({type:'arco',x:x*T+16,y:(y-1)*T,by:(y-1)*T})}
+ for(const [x,y] of m.ruinas){for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(map[y+dy][x+dx]!==1)map[y+dy][x+dx]=Math.abs(dx)===3&&dy<2?4:0;props.push({type:'ruina',x:x*T+16,y:(y-2)*T,by:(y-2)*T+8})}
+ const sala=(x0,y0,w,h)=>{for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)map[y][x]=0};
+ m.cavas.forEach(([,ex,ey],i)=>{const x=6+i*58;
+  sala(x,246,14,11);sala(x+5,236,4,10);sala(x+12,249,14,4);sala(x+26,240,16,17);sala(x+32,230,4,10);sala(x+22,222,26,9);
+  for(const [a,b] of [[x+29,243],[x+38,252],[x+26,224],[x+43,227]])map[b][a]=15;
+  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(map[ey+dy][ex+dx]!==1)map[ey+dy][ex+dx]=0;
+  props.push({type:'cova',x:ex*T+16,y:ey*T+10,by:ey*T+4,i},{type:'saida',x:(x+3)*T,y:253*T,by:253*T,i});
+  for(const [a,b] of [[x+2,247],[x+11,247],[x+28,241],[x+40,241],[x+24,224],[x+45,224]])props.push({type:'torch',x:a*T+16,y:b*T+16,by:b*T+22})});
+ povoar(k);
+ for(let y=0;y<H;y++)for(let x=0;x<W;x++){mg.fillStyle=MC[map[y][x]]||GROUND[region(x,y)];mg.fillRect(x*2,y*2,2,2)}
+ Object.assign(NIVEL,NIVEIS[k])}
+
+/* moradores do reino atual */
+function povoar(k){NPCS.length=0;const add=(...a)=>NPCS.push(npc(...a));
+ if(k==='campos'){
+  add('anciao','Ancião Bertran',148,117.5,'#8a5fb0');add('aldric','Rei Aldric',142,111.6,'#a8322e','',{crown:1});add('mercador','Mercador Tobias',155.5,111.8,'#b5563f','loja');
+  add('gorm','Ferreiro Gorm',144.5,123.8,'#8a5a36','forja');add('berta','Dona Berta',155.5,123.8,'#c28a3a','estalagem');add('lia','Alquimista Lia',162.5,123.8,'#3f9d74','alquimia');
+  add('rui','Caçador Rui',146,118,'#6f7f36');add('nara','Guarda Nara',153,111.5,'#5878a8','',{helm:1});add('mural','Mural de caçadas',156.5,119,'','mural');add('bia','Menina Bia',153.5,117.5,'#e07fa0');
+  add('tina','Cavalariça Tina',141,119.5,'#8a6a3a','estabulo')}
+ else CORTE[k].forEach(([id,n,c],i)=>{const [x,y]=[[-8,-3.4],[5.5,-3.2],[-5.5,8.8],[5.5,8.8],[3,2.4]][i];add(id,n,150+x,115+y,c,['','loja','forja','estalagem',''][i],{crown:i===0})});
+ VILAS.slice(1).forEach((v,i)=>{add('v_'+k+i,VILEIROS[k][i][2],v.x+2,v.y+2,['#5f8f5a','#8f6a9a'][i]);add('m_'+k+i,'Vendedor de '+v.n.split(' ').pop(),v.x-4,v.y-1.5,'#a8763a','loja');add('h_'+k+i,'Curandeira de '+v.n.split(' ').pop(),v.x+5,v.y-1.5,'#d8d0c0','estalagem')});
+ for(const [sent,lado] of Object.entries(MAPAS[k].saidas)){const [x,y]=PONTOS[lado],de=sent==='ida'?k:ORDEM[ORDEM.indexOf(k)-1],v=VIAGEM[de],ida=sent==='ida';
+  add('porto_'+sent,ida?v.quem:(v.tipo==='barco'?'Barqueiro':'Sentinela da passagem'),x+(lado==='oeste'?3:lado==='leste'?-3:2),y+(lado==='norte'?2:lado==='sul'?-2:0),v.tipo==='barco'?'#27457a':'#6b5a4a','viagem',{sent,helm:v.tipo!=='barco'})}
+ for(const n of NPCS){n.x0=n.x;n.y0=n.y}}
+
+populate=function(){preparar();const k=P.mapa;carregar(k);const m=MAPAS[k];foes=[];items=[];shots=[];aliados=[];armadilhas=[];fx=[];parts=[];pesca=null;montado=false;area='';pet.x=P.x;pet.y=P.y;
+ naCava=P.y>=220*T?Math.max(0,Math.min(1,Math.floor((P.x/T-6)/58))):null;
+ const nivelar=(f,nv,forte)=>{f.nv=nv;if(!f.boss){const q=1+(nv-1)*.09;f.hp=f.max=Math.round(f.max*q*(forte||1));f.d=Math.round(f.d*(1+(nv-1)*.045));f.xp=Math.round(f.xp*q)}return f};
+ seed=99+ORDEM.indexOf(k);
+ const lugar=reg=>{for(let i=0;i<9000;i++){const x=3+(rnd()*(W-6)|0),y=3+(rnd()*214|0);if(region(x,y)===reg&&free(x,y)&&!vilaEm(x,y)&&!arena(x,y)&&dist(x,y,150,115)>22)return[x*T+16,y*T+16]}return null};
+ for(const [reg,kind,q] of m.bichos)for(let i=0;i<q;i++){const p=lugar(reg);if(p)foes.push(nivelar(mk(kind,...p),NIVEIS[k][reg]))}
+ for(const id in ARENAS)if(!P.f[id]){const [x,y]=ARENAS[id],d=BOSS[id];foes.push({...d,boss:id,x:x*T+16,y:y*T+16,hx:x*T+16,hy:y*T+16,max:d.hp,cd:1.5,dead:0,flash:0,st:'idle',i:0,t:0,nv:NIVEIS[k][region(x,y)]})}
+ let n=0;for(const [reg,tipo,q] of m.coisas)for(let i=0;i<q;i++){const p=lugar(reg),id=tipo+'_'+k+(n++);if(p&&(!P.got[id]||tipo==='bau'))items.push({x:p[0],y:p[1],type:tipo,id,open:!!P.got[id]})}
+ m.cavas.forEach(([nome,,,tipos,nv],i)=>{const x=6+i*58;for(let j=0;j<18;j++){const f=nivelar(mk(tipos[j%2],(x+27+(j*5)%13)*T,(242+(j*3)%13)*T),nv);f.xp*=2;foes.push(f)}
+  const g=nivelar(mk(tipos[1],(x+35)*T,226*T),nv+3,9);Object.assign(g,{elite:'Guardião: '+nome,r:24});g.xp*=12;g.g*=12;foes.push(g);
+  if(!P.got['tesouro_'+k+i])items.push({x:(x+35)*T,y:223*T,type:'tesouro',id:'tesouro_'+k+i})})};
+
+/* ---------- conversa de viagem ---------- */
+const liberado=de=>!!P.passe[de];
+function viajar(destino,chegada){const k0=P.mapa,tela=$('viagem'),barco=VIAGEM[chegada==='volta'?k0:destino]?.tipo==='barco';
+ paused=true;$('pad').hidden=true;tela.hidden=false;tela.textContent=(VIAGEM[chegada==='volta'?k0:destino].tipo==='barco'?'Navegando':'Atravessando a passagem')+' para '+nomeReino(destino)+'…';
+ setTimeout(()=>{P.mapa=destino;const [x,y]=PONTOS[MAPAS[destino].saidas[chegada]],lado=MAPAS[destino].saidas[chegada];
+  P.x=(x+(lado==='oeste'?5:lado==='leste'?-5:0))*T+16;P.y=(y+(lado==='norte'?4:lado==='sul'?-4:0))*T+16;populate();tela.hidden=true;$('pad').hidden=false;paused=false;hist('Chegou ao reino de '+nomeReino(destino));save()},1400)}
+function porto(n){const k=P.mapa,i=ORDEM.indexOf(k);
+ if(n.sent==='volta')return dialog(n.n,'Quer voltar para '+nomeReino(ORDEM[i-1])+'?',[['Voltar',()=>viajar(ORDEM[i-1],'ida')]]);
+ const v=VIAGEM[k],destino=ORDEM[i+1];
+ if(liberado(k))return dialog(n.n,(v.tipo==='barco'?'O barco está pronto.':'O caminho está aberto.')+' Partimos para '+nomeReino(destino)+'?',[['Partir',()=>viajar(destino,'volta')]]);
+ if(!P.tv[k])return dialog(n.n,v.texto,[['Aceitar missão',()=>{P.tv[k]=1;if(v.mob)P.f['b_t'+k]=P.k[v.mob]||0;toast('Missão de viagem aceita')}]]);
+ const tem=v.item?P[v.item]:(P.k[v.mob]||0)-P.f['b_t'+k],chefe=!!P.f[v.boss];
+ dialog(n.n,'Chefe: '+(chefe?'derrotado':'ainda vivo')+'\n'+(v.item?v.item[0].toUpperCase()+v.item.slice(1):KIND[v.mob].n)+': '+Math.min(tem,v.n)+' de '+v.n,chefe&&tem>=v.n?[['Entregar',()=>{if(v.item)P[v.item]-=v.n;P.passe[k]=1;hist('Abriu o caminho para '+nomeReino(destino));gain(400+i*200,200+i*100);porto(n)}]]:[])}
+const talkAntes=talk;
+talk=function(n){if(n.role==='viagem')return porto(n);talkAntes(n)};
+const chatAntes=chat;
+chat=function(n){if(n.role==='viagem')return porto(n);chatAntes(n)};
+
+/* ---------- desenho do barco e do arco da passagem ---------- */
+const propAntes=prop;
+prop=function(p){const {x,y}=p;
+ if(p.type==='barco'){const b=Math.sin(time*1.6)*2.5,s=p.s;E(x,y+14,62,12,'#0b1c2a55');Pg([[x-58,y-6+b],[x+58,y-6+b],[x+42,y+16+b],[x-42,y+16+b]],'#6b4424');R(x-56,y-9+b,112,6,'#8f5c30');for(let i=-36;i<=36;i+=18)O(x+i,y+4+b,3,'#2a180c');R(x-2,y-92+b,5,84,'#4a2f1b');Pg([[x+3,y-88+b],[x+3+s*46,y-52+b+Math.sin(time*2)*3],[x+3,y-22+b]],'#e8dfc8');Pg([[x+2,y-92+b],[x-s*20,y-86+b],[x+2,y-80+b]],'#c8453d');return}
+ if(p.type==='arco'){const aberto=P.passe[P.mapa];for(const q of [-1,1]){R(x+q*52-12,y-58,24,72,'#6d665e');R(x+q*52-12,y-58,7,72,'#8d857a');R(x+q*52-15,y-66,30,10,'#8d857a')}R(x-52,y-66,104,14,'#5d564e');O(x,y-59,6,aberto?'#7fe6ff':'#c8453d');label('Passagem',x,y-74,'#ffd9a0',12);return}
+ propAntes(p)};
+
+/* ---------- menu: mapa e missões ---------- */
+PAGINAS.mapa=c=>{c.append(el('h2',nomeReino(P.mapa)),el('p','Amarelo: você · Vermelho: chefes · Branco: povoados. A faixa de baixo são as cavernas.'));
+ const [m,x]=mkc(W*2,H*2);x.drawImage(mapa,0,0);dots(x,2,0,0);x.font='bold 13px sans-serif';x.textAlign='center';x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=3;
+ const marca=(t,a,b)=>{x.strokeText(t,a*2,b*2-8);x.fillText(t,a*2,b*2-8)};for(const v of VILAS)marca(v.n.split(',')[0],v.x,v.y);for(const l of Object.values(MAPAS[P.mapa].saidas)){const [a,b]=PONTOS[l];marca('⚓',Math.max(8,Math.min(292,a)),Math.max(10,b))}m.className='mapa';c.append(m);
+ VILAS.forEach(v=>{if(P.wp[v.id])c.append(bt('Viajar: '+v.n,()=>{naCava=null;montado=false;P.x=(v.x+2)*T;P.y=(v.y-1)*T;pet.x=P.x;pet.y=P.y;shots=[];aliados=[];for(const f of foes)if(f.boss){f.st='idle';f.hp=f.max;f.x=f.hx;f.y=f.hy}fecharMenu();toast(v.n)}))});
+ c.append(el('h3','Os cinco reinos'));ORDEM.forEach((k,i)=>c.append(linha(nomeReino(k)+(k===P.mapa?' (você está aqui)':''),i===0?'Ponto de partida':liberado(ORDEM[i-1])?'Caminho aberto':(VIAGEM[ORDEM[i-1]].tipo==='barco'?'Precisa do barco: ':'Precisa da passagem: ')+VIAGEM[ORDEM[i-1]].quem+', em '+nomeReino(ORDEM[i-1]))))};
+const misAntes=PAGINAS.mis;
+PAGINAS.mis=c=>{const v=VIAGEM[P.mapa];if(v&&!liberado(P.mapa))c.append(el('h2','Próximo reino'),el('p',P.tv[P.mapa]?v.texto:'Procure '+v.quem+' no '+(v.tipo==='barco'?'porto':'fim da estrada da passagem')+' (marcado com ⚓ no mapa).'));misAntes(c)};
+
+/* ---------- save ---------- */
+const prepararAntes=preparar;
+preparar=function(){const novoMundo=P.mundo===undefined;const d={mapa:'campos',passe:{},tv:{},madeira:0,tecido:0,obsidiana:0,mundo:2};for(const k in d)if(P[k]===undefined)P[k]=d[k];
+ if(novoMundo){P.mapa='campos';P.x=150*T;P.y=117*T;P.wp={campos0:1};for(const id in P.got)if(!id.startsWith('bau'))delete P.got[id];
+  /* quem já tinha vencido chefes distantes mantém o caminho aberto */
+  const ja=[P.f.yeti,P.f.escorpiao,P.f.dragao,P.f.cervo];ja.forEach((venceu,i)=>{if(venceu)for(let j=0;j<=i;j++)P.passe[ORDEM[j]]=1})}
+ prepararAntes()};
 preparar();
 
 populate();resize();requestAnimationFrame(loop);
