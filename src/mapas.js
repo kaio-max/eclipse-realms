@@ -107,13 +107,7 @@ function carregar(k){const m=MAPAS[k];mapaPronto=k;seed=1000+ORDEM.indexOf(k)*97
   if(barco){const s=lado==='oeste'?-1:1;for(let i=-3;i<=7;i++)for(let dy=-1;dy<=1;dy++){const tx=x+i*s;if(tx>1&&tx<W-2)map[y+dy][tx]=11}props.push({type:'barco',x:(x+9*s)*T,y:(y+2)*T,by:(y+2)*T,s})}
   else props.push({type:'arco',x:x*T+16,y:(y-1)*T,by:(y-1)*T})}
  for(const [x,y] of m.ruinas){for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(map[y+dy][x+dx]!==1)map[y+dy][x+dx]=Math.abs(dx)===3&&dy<2?4:0;props.push({type:'ruina',x:x*T+16,y:(y-2)*T,by:(y-2)*T+8})}
- const sala=(x0,y0,w,h)=>{for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)map[y][x]=0};
- m.cavas.forEach(([,ex,ey],i)=>{const x=6+i*58;
-  sala(x,246,14,11);sala(x+5,236,4,10);sala(x+12,249,14,4);sala(x+26,240,16,17);sala(x+32,230,4,10);sala(x+22,222,26,9);
-  for(const [a,b] of [[x+29,243],[x+38,252],[x+26,224],[x+43,227]])map[b][a]=15;
-  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(map[ey+dy][ex+dx]!==1)map[ey+dy][ex+dx]=0;
-  props.push({type:'cova',x:ex*T+16,y:ey*T+10,by:ey*T+4,i},{type:'saida',x:(x+3)*T,y:253*T,by:253*T,i});
-  for(const [a,b] of [[x+2,247],[x+11,247],[x+28,241],[x+40,241],[x+24,224],[x+45,224]])props.push({type:'torch',x:a*T+16,y:b*T+16,by:b*T+22})});
+ m.cavas.forEach(([,ex,ey],i)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(map[ey+dy][ex+dx]!==1)map[ey+dy][ex+dx]=0;props.push({type:'cova',x:ex*T+16,y:ey*T+10,by:ey*T+4,i})});
  povoar(k);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){mg.fillStyle=MC[map[y][x]]||GROUND[region(x,y)];mg.fillRect(x*2,y*2,2,2)}
  Object.assign(NIVEL,NIVEIS[k])}
@@ -138,10 +132,7 @@ populate=function(){preparar();const k=P.mapa;carregar(k);const m=MAPAS[k];foes=
  const lugar=reg=>{for(let i=0;i<9000;i++){const x=3+(rnd()*(W-6)|0),y=3+(rnd()*214|0);if(region(x,y)===reg&&free(x,y)&&!vilaEm(x,y)&&!arena(x,y)&&dist(x,y,150,115)>22)return[x*T+16,y*T+16]}return null};
  for(const [reg,kind,q] of m.bichos)for(let i=0;i<q;i++){const p=lugar(reg);if(p)foes.push(nivelar(mk(kind,...p),NIVEIS[k][reg]))}
  for(const id in ARENAS)if(!P.f[id]){const [x,y]=ARENAS[id],d=BOSS[id];foes.push({...d,boss:id,x:x*T+16,y:y*T+16,hx:x*T+16,hy:y*T+16,max:d.hp,cd:1.5,dead:0,flash:0,st:'idle',i:0,t:0,nv:NIVEIS[k][region(x,y)]})}
- let n=0;for(const [reg,tipo,q] of m.coisas)for(let i=0;i<q;i++){const p=lugar(reg),id=tipo+'_'+k+(n++);if(p&&(!P.got[id]||tipo==='bau'))items.push({x:p[0],y:p[1],type:tipo,id,open:!!P.got[id]})}
- m.cavas.forEach(([nome,,,tipos,nv],i)=>{const x=6+i*58;for(let j=0;j<18;j++){const f=nivelar(mk(tipos[j%2],(x+27+(j*5)%13)*T,(242+(j*3)%13)*T),nv);f.xp*=2;foes.push(f)}
-  const g=nivelar(mk(tipos[1],(x+35)*T,226*T),nv+3,9);Object.assign(g,{elite:'Guardião: '+nome,r:24});g.xp*=12;g.g*=12;foes.push(g);
-  if(!P.got['tesouro_'+k+i])items.push({x:(x+35)*T,y:223*T,type:'tesouro',id:'tesouro_'+k+i})})};
+ let n=0;for(const [reg,tipo,q] of m.coisas)for(let i=0;i<q;i++){const p=lugar(reg),id=tipo+'_'+k+(n++);if(p&&(!P.got[id]||tipo==='bau'))items.push({x:p[0],y:p[1],type:tipo,id,open:!!P.got[id]})}};
 
 /* ---------- conversa de viagem ---------- */
 const liberado=de=>!!P.passe[de];
@@ -169,7 +160,7 @@ prop=function(p){const {x,y}=p;
  propAntes(p)};
 
 /* ---------- menu: mapa e missões ---------- */
-PAGINAS.mapa=c=>{c.append(el('h2',nomeReino(P.mapa)),el('p','Amarelo: você · Vermelho: chefes · Branco: povoados. A faixa de baixo são as cavernas.'));
+PAGINAS.mapa=c=>{c.append(el('h2',nomeReino(P.mapa)),el('p','Amarelo: você · Vermelho: chefes · Branco: povoados. A faixa de baixo é o andar de masmorra.'));
  const [m,x]=mkc(W*2,H*2);x.drawImage(mapa,0,0);dots(x,2,0,0);x.font='bold 13px sans-serif';x.textAlign='center';x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=3;
  const marca=(t,a,b)=>{x.strokeText(t,a*2,b*2-8);x.fillText(t,a*2,b*2-8)};for(const v of VILAS)marca(v.n.split(',')[0],v.x,v.y);for(const l of Object.values(MAPAS[P.mapa].saidas)){const [a,b]=PONTOS[l];marca('⚓',Math.max(8,Math.min(292,a)),Math.max(10,b))}m.className='mapa';c.append(m);
  VILAS.forEach(v=>{if(P.wp[v.id])c.append(bt('Viajar: '+v.n,()=>{naCava=null;montado=false;P.x=(v.x+2)*T;P.y=(v.y-1)*T;pet.x=P.x;pet.y=P.y;shots=[];aliados=[];for(const f of foes)if(f.boss){f.st='idle';f.hp=f.max;f.x=f.hx;f.y=f.hy}fecharMenu();toast(v.n)}))});

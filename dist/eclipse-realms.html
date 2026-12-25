@@ -274,7 +274,7 @@ window.voltar=()=>{if(!$('tela').hidden){if($('tela').querySelector('nav'))fecha
 function burst(x,y,c,n){for(let i=0;i<n&&parts.length<250;i++){const a=Math.random()*6.283,s=30+Math.random()*110;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,t:.3+Math.random()*.4,c})}}
 function hurt(f,dmg){f.hp-=dmg;f.flash=.12;fx.push({x:f.x,y:f.y-f.r,txt:Math.round(dmg),t:.6});burst(f.x,f.y,f.c,5);
  if(f.hp<=0){f.dead=35;burst(f.x,f.y,f.c,18);beep(120,.2,'square',.06);gain(f.xp,f.g);fx.push({x:f.x,y:f.y,txt:'+'+f.g+' ouro',t:1,c:'#ffd45a'});
-  if(f.boss){P.f[f.boss]=1;f.dead=1e9;shots=[];shake=.6;
+  if(f.boss&&!f.masm){P.f[f.boss]=1;f.dead=1e9;shots=[];shake=.6;
    if(f.boss==='rei')dialog('Vitória','A coroa cai e as cinzas se apagam. Alvora está livre.\n\nVocê chegou ao nível '+P.lv+' e pode continuar explorando.',[]);
    else dialog(f.n+' caiu','Você obteve: '+f.relic+'.\nRelíquias: '+relics()+' de '+MINIS.length+'.'+(aberto()?'\n\nO portão do castelo se abriu ao norte.':''),[])}
   else P.k[f.k]=(P.k[f.k]||0)+1;save()}}
@@ -299,7 +299,7 @@ function bossAI(f,dt){
    if(f.a==='dash'){f.st='dash';f.t=.45}else{f.st='chase';f.cd=rage?1:1.7}}}
  else if(f.st==='dash'){move(f,f.vx*380*dt,f.vy*380*dt,f.r);burst(f.x,f.y+f.r,'#cbb89a',1);if(d<f.r+12)damage(f.d*1.2);if(f.t<=0){f.st='chase';f.cd=rage?.9:1.6}}}
 let area='',clock=30;const DAY=420;
-const FLOOR={caverna:.93,luna:.55,brasa:.3,castelo:.45};
+const FLOOR={caverna:.8,luna:.55,brasa:.3,castelo:.45};
 const dark=()=>{const t=(clock%DAY)/DAY,n=t<.55?0:t<.65?(t-.55)*10:t<.9?1:1-(t-.9)*10;return Math.max(n,FLOOR[region(P.x/T|0,P.y/T|0)]||0)};
 function update(dt){
  if(paused)return;
@@ -654,7 +654,7 @@ const NIVEL={campos:1,floresta:3,pantano:5,montanha:7,neve:9,deserto:11,brasa:13
 const ferirBase=hurt;
 hurt=function(f,dmg){const vivo=!f.dead;ferirBase(f,dmg);if(!vivo||!f.dead)return;
  P.mortes=(P.mortes||0)+1;if(f.evento)f.gone=1;
- if(f.boss){dar(novoItem(f.boss==='rei'?4:3,f.nv));hist('Derrotou '+f.n);if(f.boss==='bruxa'||f.boss==='golem'||f.boss==='rei')pendente=f.boss}
+ if(f.boss&&!f.masm){dar(novoItem(f.boss==='rei'?4:3,f.nv));hist('Derrotou '+f.n);if(f.boss==='bruxa'||f.boss==='golem'||f.boss==='rei')pendente=f.boss}
  else if(f.elite){dar(novoItem(2,f.nv));hist('Venceu '+f.elite)}
  else if(Math.random()<.07)dar(novoItem(0,f.nv))};
 
@@ -1061,13 +1061,7 @@ function carregar(k){const m=MAPAS[k];mapaPronto=k;seed=1000+ORDEM.indexOf(k)*97
   if(barco){const s=lado==='oeste'?-1:1;for(let i=-3;i<=7;i++)for(let dy=-1;dy<=1;dy++){const tx=x+i*s;if(tx>1&&tx<W-2)map[y+dy][tx]=11}props.push({type:'barco',x:(x+9*s)*T,y:(y+2)*T,by:(y+2)*T,s})}
   else props.push({type:'arco',x:x*T+16,y:(y-1)*T,by:(y-1)*T})}
  for(const [x,y] of m.ruinas){for(let dy=-3;dy<=3;dy++)for(let dx=-3;dx<=3;dx++)if(map[y+dy][x+dx]!==1)map[y+dy][x+dx]=Math.abs(dx)===3&&dy<2?4:0;props.push({type:'ruina',x:x*T+16,y:(y-2)*T,by:(y-2)*T+8})}
- const sala=(x0,y0,w,h)=>{for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)map[y][x]=0};
- m.cavas.forEach(([,ex,ey],i)=>{const x=6+i*58;
-  sala(x,246,14,11);sala(x+5,236,4,10);sala(x+12,249,14,4);sala(x+26,240,16,17);sala(x+32,230,4,10);sala(x+22,222,26,9);
-  for(const [a,b] of [[x+29,243],[x+38,252],[x+26,224],[x+43,227]])map[b][a]=15;
-  for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(map[ey+dy][ex+dx]!==1)map[ey+dy][ex+dx]=0;
-  props.push({type:'cova',x:ex*T+16,y:ey*T+10,by:ey*T+4,i},{type:'saida',x:(x+3)*T,y:253*T,by:253*T,i});
-  for(const [a,b] of [[x+2,247],[x+11,247],[x+28,241],[x+40,241],[x+24,224],[x+45,224]])props.push({type:'torch',x:a*T+16,y:b*T+16,by:b*T+22})});
+ m.cavas.forEach(([,ex,ey],i)=>{for(let dy=-1;dy<=1;dy++)for(let dx=-1;dx<=1;dx++)if(map[ey+dy][ex+dx]!==1)map[ey+dy][ex+dx]=0;props.push({type:'cova',x:ex*T+16,y:ey*T+10,by:ey*T+4,i})});
  povoar(k);
  for(let y=0;y<H;y++)for(let x=0;x<W;x++){mg.fillStyle=MC[map[y][x]]||GROUND[region(x,y)];mg.fillRect(x*2,y*2,2,2)}
  Object.assign(NIVEL,NIVEIS[k])}
@@ -1092,10 +1086,7 @@ populate=function(){preparar();const k=P.mapa;carregar(k);const m=MAPAS[k];foes=
  const lugar=reg=>{for(let i=0;i<9000;i++){const x=3+(rnd()*(W-6)|0),y=3+(rnd()*214|0);if(region(x,y)===reg&&free(x,y)&&!vilaEm(x,y)&&!arena(x,y)&&dist(x,y,150,115)>22)return[x*T+16,y*T+16]}return null};
  for(const [reg,kind,q] of m.bichos)for(let i=0;i<q;i++){const p=lugar(reg);if(p)foes.push(nivelar(mk(kind,...p),NIVEIS[k][reg]))}
  for(const id in ARENAS)if(!P.f[id]){const [x,y]=ARENAS[id],d=BOSS[id];foes.push({...d,boss:id,x:x*T+16,y:y*T+16,hx:x*T+16,hy:y*T+16,max:d.hp,cd:1.5,dead:0,flash:0,st:'idle',i:0,t:0,nv:NIVEIS[k][region(x,y)]})}
- let n=0;for(const [reg,tipo,q] of m.coisas)for(let i=0;i<q;i++){const p=lugar(reg),id=tipo+'_'+k+(n++);if(p&&(!P.got[id]||tipo==='bau'))items.push({x:p[0],y:p[1],type:tipo,id,open:!!P.got[id]})}
- m.cavas.forEach(([nome,,,tipos,nv],i)=>{const x=6+i*58;for(let j=0;j<18;j++){const f=nivelar(mk(tipos[j%2],(x+27+(j*5)%13)*T,(242+(j*3)%13)*T),nv);f.xp*=2;foes.push(f)}
-  const g=nivelar(mk(tipos[1],(x+35)*T,226*T),nv+3,9);Object.assign(g,{elite:'Guardião: '+nome,r:24});g.xp*=12;g.g*=12;foes.push(g);
-  if(!P.got['tesouro_'+k+i])items.push({x:(x+35)*T,y:223*T,type:'tesouro',id:'tesouro_'+k+i})})};
+ let n=0;for(const [reg,tipo,q] of m.coisas)for(let i=0;i<q;i++){const p=lugar(reg),id=tipo+'_'+k+(n++);if(p&&(!P.got[id]||tipo==='bau'))items.push({x:p[0],y:p[1],type:tipo,id,open:!!P.got[id]})}};
 
 /* ---------- conversa de viagem ---------- */
 const liberado=de=>!!P.passe[de];
@@ -1123,7 +1114,7 @@ prop=function(p){const {x,y}=p;
  propAntes(p)};
 
 /* ---------- menu: mapa e missões ---------- */
-PAGINAS.mapa=c=>{c.append(el('h2',nomeReino(P.mapa)),el('p','Amarelo: você · Vermelho: chefes · Branco: povoados. A faixa de baixo são as cavernas.'));
+PAGINAS.mapa=c=>{c.append(el('h2',nomeReino(P.mapa)),el('p','Amarelo: você · Vermelho: chefes · Branco: povoados. A faixa de baixo é o andar de masmorra.'));
  const [m,x]=mkc(W*2,H*2);x.drawImage(mapa,0,0);dots(x,2,0,0);x.font='bold 13px sans-serif';x.textAlign='center';x.fillStyle='#fff';x.strokeStyle='#000';x.lineWidth=3;
  const marca=(t,a,b)=>{x.strokeText(t,a*2,b*2-8);x.fillText(t,a*2,b*2-8)};for(const v of VILAS)marca(v.n.split(',')[0],v.x,v.y);for(const l of Object.values(MAPAS[P.mapa].saidas)){const [a,b]=PONTOS[l];marca('⚓',Math.max(8,Math.min(292,a)),Math.max(10,b))}m.className='mapa';c.append(m);
  VILAS.forEach(v=>{if(P.wp[v.id])c.append(bt('Viajar: '+v.n,()=>{naCava=null;montado=false;P.x=(v.x+2)*T;P.y=(v.y-1)*T;pet.x=P.x;pet.y=P.y;shots=[];aliados=[];for(const f of foes)if(f.boss){f.st='idle';f.hp=f.max;f.x=f.hx;f.y=f.hy}fecharMenu();toast(v.n)}))});
@@ -1138,6 +1129,110 @@ preparar=function(){const novoMundo=P.mundo===undefined;const d={mapa:'campos',p
   /* quem já tinha vencido chefes distantes mantém o caminho aberto */
   const ja=[P.f.yeti,P.f.escorpiao,P.f.dragao,P.f.cervo];ja.forEach((venceu,i)=>{if(venceu)for(let j=0;j<=i;j++)P.passe[ORDEM[j]]=1})}
  prepararAntes()};
+preparar();
+/* ===== Masmorras: 10 masmorras de 100 andares, um chefe a cada 10 =====
+   Só o andar atual existe na memória, na faixa subterrânea do mapa (linhas 220 a 259). */
+
+const ANDARES=100;
+let masm=null,pertoCova=false,escadaT=0;
+const chaveM=i=>P.mapa+i;
+const forcaM=i=>1+ORDEM.indexOf(P.mapa)*.35+i*.15;
+const ROMANOS=['I','II','III','IV','V','VI','VII','VIII','IX','X'];
+const CHEFES_M=['lobo','bruxa','golem','yeti','escorpiao','dragao','cervo'];
+
+function chefeDoAndar(i,andar){const t=andar/10,fm=forcaM(i),tpl=t===10?'rei':CHEFES_M[(ORDEM.indexOf(P.mapa)*2+i+t-1)%CHEFES_M.length],b=BOSS[tpl];
+ const at=[...b.at];if(t>=4)at.push('volley');if(t>=7)at.push('summon','dash');
+ return{...b,at,boss:tpl,masm:1,evento:1,t10:t,n:(t===10?'Senhor do Abismo':b.n.split(',')[0])+' '+ROMANOS[t-1],elite:'Chefe do andar '+andar,
+  hp:Math.round((500*t+150*t*t)*fm),d:Math.round((16+9*t)*Math.sqrt(fm)),s:Math.round(b.s*(1+t*.03)),xp:Math.round(220*t*fm),g:Math.round(120*t*fm),r:b.r+Math.min(8,t)}}
+
+/* gera o andar: salas em sequência ligadas por corredores, sempre alcançáveis */
+function gerarAndar(i,andar){const chefe=andar%10===0;let s=(ORDEM.indexOf(P.mapa)*7919+i*613+andar*131+17)%2147483647;
+ const rd=(a,b)=>(s=(s*16807)%2147483647,a+s%(b-a+1));
+ for(let y=220;y<H;y++)map[y].fill(8);
+ const cava=(x0,y0,w,h)=>{for(let y=y0;y<y0+h;y++)for(let x=x0;x<x0+w;x++)if(y>222&&y<258)map[y][x]=0};
+ const salas=[],n=chefe?3:rd(4,7);let x=14;
+ for(let k=0;k<n;k++){const grande=chefe&&k===n-1,w=grande?22:rd(9,15),h=grande?20:rd(8,15),y=grande?232:rd(228,255-h);
+  cava(x,y,w,h);salas.push({x,y,w,h,cx:x+(w>>1),cy:y+(h>>1)});x+=w+rd(4,8)}
+ for(let k=1;k<salas.length;k++){const a=salas[k-1],b=salas[k],cotovelo=rd(0,1);
+  const hz=y=>cava(Math.min(a.cx,b.cx)-1,y-1,Math.abs(b.cx-a.cx)+3,3),vt=cx=>cava(cx-1,Math.min(a.cy,b.cy)-1,3,Math.abs(b.cy-a.cy)+3);
+  if(cotovelo){hz(a.cy);vt(b.cx)}else{vt(a.cx);hz(b.cy)}}
+ for(const sl of salas)for(const [a,b] of [[sl.x,sl.y],[sl.x+sl.w-1,sl.y]])if(rd(0,2)===0)map[b][a]=15;
+ return{salas,rd,chefe}}
+
+function limparAndar(){foes=foes.filter(f=>!f.masm&&f.y<220*T);items=items.filter(o=>o.y<220*T);
+ for(let k=props.length-1;k>=0;k--)if(props[k].masm)props.splice(k,1);shots=[];armadilhas=[];fx=[];parts=[]}
+
+function irAndar(andar){limparAndar();masm.andar=andar;const {i}=masm,{salas,rd,chefe}=gerarAndar(i,andar),fm=forcaM(i),[,,,tipos,base]=CAVAS[i],nv=base+andar-1;
+ const ini=salas[0],fim=salas[salas.length-1],pos=sl=>[(sl.x+rd(1,sl.w-2))*T+16,(sl.y+rd(1,sl.h-2))*T+16];
+ const por=(type,x,y,extra)=>props.push({type,x,y,by:y,masm:1,...extra});
+ por('saida',(ini.x+2)*T,ini.cy*T);por('escada',(fim.x+fim.w-3)*T,fim.cy*T);
+ for(const sl of salas){por('torch',(sl.x+1)*T+16,sl.y*T+40);por('torch',(sl.x+sl.w-2)*T+16,sl.y*T+40)}
+ /* armadilhas de espinhos, mais numerosas nos andares fundos */
+ for(let k=0;k<Math.min(14,2+(andar/8|0));k++){const sl=salas[1+rd(0,salas.length-2)],[x,y]=pos(sl);por('espinho',x,y,{fase:rd(0,29)/10,by:y-20})}
+ const qtd=chefe?6:10+Math.min(14,andar/5|0);
+ for(let k=0;k<qtd;k++){const sl=salas[1+k%(salas.length-(chefe?2:1))],f=mk(tipos[k%2],...pos(sl));
+  Object.assign(f,{masm:1,evento:1,nv,d:Math.round(f.d*(1+andar*.045)*Math.sqrt(fm)),xp:Math.round(f.xp*(1+andar*.08)*fm),g:Math.round(f.g*(1+andar*.06)*fm)});f.hp=f.max=Math.round(f.max*(1.2+andar*.14)*fm);
+  if(!chefe&&k<andar/25){f.elite='Elite';f.hp=f.max=f.max*3;f.r+=4;f.xp*=3;f.g*=3}foes.push(f)}
+ if(chefe){const d=chefeDoAndar(i,andar),x=fim.cx*T+16,y=fim.cy*T+16;foes.push({...d,x,y,hx:x,hy:y,max:d.hp,cd:1.5,dead:0,flash:0,st:'idle',i:0,t:0,nv:nv+3})}
+ const tesouro=salas[1+rd(0,salas.length-2)],[tx,ty]=pos(tesouro);items.push({x:tx,y:ty,type:'estrela',id:'m'});
+ P.x=(ini.x+4)*T;P.y=ini.cy*T+16;pet.x=P.x;pet.y=P.y;for(const a of aliados){a.x=P.x;a.y=P.y}escadaT=1;
+ for(let y=220;y<H;y++)for(let x=0;x<W;x++){mg.fillStyle=MC[map[y][x]]||GROUND.caverna;mg.fillRect(x*2,y*2,2,2)}
+ area=NOMES.caverna;toast(CAVAS[i][0]+' · andar '+andar+(chefe?' · CHEFE':''))}
+
+function entrar(i,andar){const [nome]=CAVAS[i];masm={i,andar,mapa:P.mapa};naCava=i;montado=false;
+ if(!P.achados['c'+chaveM(i)]){P.achados['c'+chaveM(i)]=1;hist('Descobriu '+nome)}irAndar(andar)}
+function sair(paraEntrada){if(!masm)return;const [,ex,ey]=CAVAS[masm.i];masm=null;naCava=null;limparAndar();
+ if(paraEntrada){P.x=ex*T+16;P.y=(ey+2)*T;pet.x=P.x;pet.y=P.y;pertoCova=true}save()}
+
+/* escolha do andar na boca da masmorra */
+function abrirMasmorra(i){const k=chaveM(i),liberado=P.abismo[k]||1,ops=[['Andar 1',()=>entrar(i,1)]];
+ const pontos=[];for(let a=11;a<=Math.min(91,liberado);a+=10)pontos.push(a);
+ for(const a of pontos)ops.push(['Andar '+a,()=>entrar(i,a)]);
+ dialog(CAVAS[i][0],'100 andares. Um chefe a cada 10, cada um mais forte.\nMaior andar liberado: '+Math.min(ANDARES,liberado)+'. Vencer um chefe libera um novo ponto de partida.\nNível recomendado no andar 1: '+CAVAS[i][4]+'.',ops)}
+
+portais=function(){
+ if(!masm){const p=props.find(p=>p.type==='cova'&&dist(P.x,P.y,p.x,p.y+8)<34);if(!p){pertoCova=false}else if(!pertoCova){pertoCova=true;abrirMasmorra(p.i)}
+  SEGREDOS.forEach(([x,y],n)=>{const id='s'+P.mapa+n;if(!P.achados[id]&&dist(P.x,P.y,x*T+16,y*T)<80){P.achados[id]=1;toast('Ruína secreta descoberta!');hist('Descobriu uma ruína secreta');gain(150,100);dar(novoItem(3));save()}})}};
+
+const atualizarAndar=update;
+update=function(dt){atualizarAndar(dt);if(!masm||paused)return;
+ if(P.y<220*T||P.mapa!==masm.mapa){sair(false);return} /* morreu ou viajou */
+ escadaT-=dt;
+ for(const p of props){if(!p.masm)continue;
+  if(p.type==='espinho'&&(clock+p.fase)%3<1.1&&dist(P.x,P.y+8,p.x,p.y)<18)damage(14+masm.andar*1.2);
+  if(escadaT>0)continue;
+  if(p.type==='saida'&&dist(P.x,P.y,p.x,p.y)<26){sair(true);return}
+  if(p.type==='escada'&&dist(P.x,P.y,p.x,p.y)<28){escadaT=1.5;
+   if(foes.some(f=>f.masm&&f.boss&&!f.dead))toast('A escada está selada: derrote o chefe');
+   else if(masm.andar<ANDARES){irAndar(masm.andar+1);save()}
+   else dialog('Fundo do abismo','Você venceu os 100 andares de '+CAVAS[masm.i][0]+'!',[['Voltar à superfície',()=>sair(true)]]);return}}};
+
+/* recompensa e ponto de controle dos chefes */
+const ferirAndar=hurt;
+hurt=function(f,dmg){const vivo=!f.dead;ferirAndar(f,dmg);if(!vivo||!f.dead||!f.masm||!f.boss||!masm)return;
+ const k=chaveM(masm.i),a=masm.andar;shots=[];shake=.6;P.abismo[k]=Math.max(P.abismo[k]||1,a+1);dar(novoItem(f.t10>=7?4:3,f.nv));P.pots+=2;P.mpots+=1;
+ hist('Andar '+a+' de '+CAVAS[masm.i][0]+' vencido');toast('Chefe derrotado! A escada se abriu');
+ if(a===ANDARES){P.abismos++;dar(novoItem(4,f.nv));dar(novoItem(4,f.nv));P.gold+=5000}save()};
+
+/* desenho da escada e dos espinhos */
+const propAndar=prop;
+prop=function(p){const {x,y}=p;
+ if(p.type==='escada'){const fechada=foes.some(f=>f.masm&&f.boss&&!f.dead);E(x,y,26,15,'#0007');for(let k=0;k<4;k++)R(x-18+k*3,y-9+k*5,36-k*6,4,fechada?'#5a4a4a':'#b0a490');if(fechada){for(let k=-15;k<=15;k+=10)R(x+k,y-14,3,28,'#c8453d')}label(fechada?'Selada':'Descer',x,y-18,fechada?'#ff8a80':'#ffe9a0',12);return}
+ if(p.type==='espinho'){const alto=(clock+p.fase)%3<1.1,perto=(clock+p.fase)%3>2.5;R(x-13,y-9,26,18,perto?'#5a2a2a':'#2a2426');for(const i of [-8,0,8])for(const j of [-3,6])if(alto)Pg([[x+i-3,y+j],[x+i,y+j-13],[x+i+3,y+j]],'#d8dce4');else O(x+i,y+j,1.8,'#777');return}
+ propAndar(p)};
+const hudAndar=hud;
+hud=function(dt){hudAndar(dt);if(masm){const t='Andar '+masm.andar+'/100 · '+CAVAS[masm.i][0];if($('quest').textContent!==t)$('quest').textContent=t}};
+
+CONQ.push(['abismo','Senhor do abismo','Vença os 100 andares de uma masmorra',()=>P.abismos>0,5000,'Senhor do Abismo']);
+const misAndar=PAGINAS.mis;
+PAGINAS.mis=c=>{misAndar(c);c.append(el('h3','Masmorras de '+REINOS[P.mapa]));CAVAS.forEach(([nome],i)=>{const m=P.abismo[chaveM(i)]||1;c.append(linha(nome,'Andar liberado: '+Math.min(ANDARES,m)+' de 100 · chefes vencidos: '+Math.min(10,Math.floor((m-1)/10))+' de 10'))})};
+
+/* save: quem fecha o jogo dentro de um andar volta para a boca da masmorra */
+const prepararAndar=preparar;
+preparar=function(){prepararAndar();if(P.abismo===undefined)P.abismo={};if(P.abismos===undefined)P.abismos=0};
+const popularAndar=populate;
+populate=function(){masm=null;pertoCova=true;for(let k=props.length-1;k>=0;k--)if(props[k].masm)props.splice(k,1);popularAndar();
+ if(P.y>=220*T){const i=Math.max(0,Math.min(1,Math.floor((P.x/T-6)/58))),[,ex,ey]=CAVAS[i];P.x=ex*T+16;P.y=(ey+2)*T;naCava=null}};
 preparar();
 
 populate();resize();requestAnimationFrame(loop);

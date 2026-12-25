@@ -274,7 +274,7 @@ window.voltar=()=>{if(!$('tela').hidden){if($('tela').querySelector('nav'))fecha
 function burst(x,y,c,n){for(let i=0;i<n&&parts.length<250;i++){const a=Math.random()*6.283,s=30+Math.random()*110;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,t:.3+Math.random()*.4,c})}}
 function hurt(f,dmg){f.hp-=dmg;f.flash=.12;fx.push({x:f.x,y:f.y-f.r,txt:Math.round(dmg),t:.6});burst(f.x,f.y,f.c,5);
  if(f.hp<=0){f.dead=35;burst(f.x,f.y,f.c,18);beep(120,.2,'square',.06);gain(f.xp,f.g);fx.push({x:f.x,y:f.y,txt:'+'+f.g+' ouro',t:1,c:'#ffd45a'});
-  if(f.boss){P.f[f.boss]=1;f.dead=1e9;shots=[];shake=.6;
+  if(f.boss&&!f.masm){P.f[f.boss]=1;f.dead=1e9;shots=[];shake=.6;
    if(f.boss==='rei')dialog('Vitória','A coroa cai e as cinzas se apagam. Alvora está livre.\n\nVocê chegou ao nível '+P.lv+' e pode continuar explorando.',[]);
    else dialog(f.n+' caiu','Você obteve: '+f.relic+'.\nRelíquias: '+relics()+' de '+MINIS.length+'.'+(aberto()?'\n\nO portão do castelo se abriu ao norte.':''),[])}
   else P.k[f.k]=(P.k[f.k]||0)+1;save()}}
@@ -299,7 +299,7 @@ function bossAI(f,dt){
    if(f.a==='dash'){f.st='dash';f.t=.45}else{f.st='chase';f.cd=rage?1:1.7}}}
  else if(f.st==='dash'){move(f,f.vx*380*dt,f.vy*380*dt,f.r);burst(f.x,f.y+f.r,'#cbb89a',1);if(d<f.r+12)damage(f.d*1.2);if(f.t<=0){f.st='chase';f.cd=rage?.9:1.6}}}
 let area='',clock=30;const DAY=420;
-const FLOOR={caverna:.93,luna:.55,brasa:.3,castelo:.45};
+const FLOOR={caverna:.8,luna:.55,brasa:.3,castelo:.45};
 const dark=()=>{const t=(clock%DAY)/DAY,n=t<.55?0:t<.65?(t-.55)*10:t<.9?1:1-(t-.9)*10;return Math.max(n,FLOOR[region(P.x/T|0,P.y/T|0)]||0)};
 function update(dt){
  if(paused)return;

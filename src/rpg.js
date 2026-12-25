@@ -124,7 +124,7 @@ const NIVEL={campos:1,floresta:3,pantano:5,montanha:7,neve:9,deserto:11,brasa:13
 const ferirBase=hurt;
 hurt=function(f,dmg){const vivo=!f.dead;ferirBase(f,dmg);if(!vivo||!f.dead)return;
  P.mortes=(P.mortes||0)+1;if(f.evento)f.gone=1;
- if(f.boss){dar(novoItem(f.boss==='rei'?4:3,f.nv));hist('Derrotou '+f.n);if(f.boss==='bruxa'||f.boss==='golem'||f.boss==='rei')pendente=f.boss}
+ if(f.boss&&!f.masm){dar(novoItem(f.boss==='rei'?4:3,f.nv));hist('Derrotou '+f.n);if(f.boss==='bruxa'||f.boss==='golem'||f.boss==='rei')pendente=f.boss}
  else if(f.elite){dar(novoItem(2,f.nv));hist('Venceu '+f.elite)}
  else if(Math.random()<.07)dar(novoItem(0,f.nv))};
 

@@ -9,6 +9,7 @@ Local: `gradle :app:assembleDebug` (JDK 17, Gradle 8.9, Android SDK 34).
 ## Estrutura
 - `src/base.html`: mundo, combate, gráficos, clima e música
 - `src/mapas.js`: os cinco mapas, vilas, portos, passagens e viagem
+- `src/masmorra.js`: 10 masmorras de 100 andares com chefe a cada 10
 - `src/mundo.js`: elementos, bestiário, conquistas, reputação, montaria, pets, pesca e culinária
 - `src/rpg.js`: classes, habilidades, inventário, menus, missões diárias, cavernas, eventos e escolhas
 - `build.py`: junta tudo e gera `app/src/main/assets/index.html` (rode antes de enviar)
@@ -27,3 +28,4 @@ A chave `app/debug.keystore` é apenas de teste.
 ![Alvora](docs/alvora.png)
 ![Caverna](docs/lunaris.png)
 ![Porto de Alvora](docs/porto.png)
+![Masmorra](docs/masmorra.png)
