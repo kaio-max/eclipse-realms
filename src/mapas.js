@@ -61,7 +61,7 @@ ORDEM.forEach((k,m)=>VILEIROS[k].forEach(([mob,n,nome,fala],i)=>{const id='v_'+k
 
 /* ---------- geração ---------- */
 function assentamento(v,k,grande){const {x,y}=v;
- if(grande){building(x-12,y-9,8,5,k,'Palácio',1);building(x+3,y-8,5,4,k,'Loja');building(x-8,y+4,5,4,k,'Ferreiro');building(x+3,y+4,5,4,k,'Estalagem');if(k==='campos')building(x+10,y+4,5,4,k,'Alquimia')}
+ if(grande){building(x-6,y-16,13,8,k,'Palácio',1);building(x+3,y-8,5,4,k,'Loja');building(x-8,y+4,5,4,k,'Ferreiro');building(x+3,y+4,5,4,k,'Estalagem');if(k==='campos')building(x+10,y+4,5,4,k,'Alquimia')}
  else{building(x-7,y-6,4,3,k,'Loja');building(x+3,y-6,4,3,k,'Estalagem');building(x-7,y+3,4,3,k,'Casa')}
  props.push({type:'stone',x:(x+(grande?8:6))*T,y:(y-2)*T,by:(y-2)*T+10,v},{type:'fountain',x:(x-4)*T,y:(y-2.4)*T,by:(y-2.4)*T+14,style:k});
  for(const [i,j] of [[-2,-4],[2.9,-3],[-2,3],[2.9,2.6]])props.push({type:'torch',x:(x+i)*T,y:(y+j)*T,by:(y+j)*T+6});
@@ -69,7 +69,7 @@ function assentamento(v,k,grande){const {x,y}=v;
 let mapaPronto=null;
 function carregar(k){const m=MAPAS[k];mapaPronto=k;seed=1000+ORDEM.indexOf(k)*977;
  /* povoados */
- VILAS.length=0;VILAS.push({n:m.capital,k,x:150,y:115,rx:16,ry:11});m.vilas.forEach(([n,x,y])=>VILAS.push({n,k,x,y,rx:9,ry:8}));VILAS.forEach((v,i)=>v.id=k+i);
+ VILAS.length=0;VILAS.push({n:m.capital,k,x:150,y:115,rx:36,ry:25});m.vilas.forEach(([n,x,y])=>VILAS.push({n,k,x,y,rx:9,ry:8}));VILAS.forEach((v,i)=>v.id=k+i);
  for(const id in ARENAS)delete ARENAS[id];Object.assign(ARENAS,m.chefes);
  CAVAS.length=0;CAVAS.push(...m.cavas);SEGREDOS.length=0;SEGREDOS.push(...m.ruinas);
  region=(x,y)=>y>=220?'caverna':ZONAS[k](x,y,Math.sin(x*.13)*5+Math.sin(y*.17)*5);
@@ -115,11 +115,11 @@ function carregar(k){const m=MAPAS[k];mapaPronto=k;seed=1000+ORDEM.indexOf(k)*97
 /* moradores do reino atual */
 function povoar(k){NPCS.length=0;const add=(...a)=>NPCS.push(npc(...a));
  if(k==='campos'){
-  add('anciao','Ancião Bertran',148,117.5,'#8a5fb0');add('aldric','Rei Aldric',142,111.6,'#a8322e','',{crown:1});add('mercador','Mercador Tobias',155.5,111.8,'#b5563f','loja');
+  add('anciao','Ancião Bertran',148,117.5,'#8a5fb0');add('aldric','Rei Aldric',146.5,108.4,'#a8322e','',{crown:1});add('mercador','Mercador Tobias',155.5,111.8,'#b5563f','loja');
   add('gorm','Ferreiro Gorm',144.5,123.8,'#8a5a36','forja');add('berta','Dona Berta',155.5,123.8,'#c28a3a','estalagem');add('lia','Alquimista Lia',162.5,123.8,'#3f9d74','alquimia');
   add('rui','Caçador Rui',146,118,'#6f7f36');add('nara','Guarda Nara',153,111.5,'#5878a8','',{helm:1});add('mural','Mural de caçadas',156.5,119,'','mural');add('bia','Menina Bia',153.5,117.5,'#e07fa0');
   add('tina','Cavalariça Tina',141,119.5,'#8a6a3a','estabulo')}
- else CORTE[k].forEach(([id,n,c],i)=>{const [x,y]=[[-8,-3.4],[5.5,-3.2],[-5.5,8.8],[5.5,8.8],[3,2.4]][i];add(id,n,150+x,115+y,c,['','loja','forja','estalagem',''][i],{crown:i===0})});
+ else CORTE[k].forEach(([id,n,c],i)=>{const [x,y]=[[-3.5,-6.6],[5.5,-3.2],[-5.5,8.8],[5.5,8.8],[3,2.4]][i];add(id,n,150+x,115+y,c,['','loja','forja','estalagem',''][i],{crown:i===0})});
  VILAS.slice(1).forEach((v,i)=>{add('v_'+k+i,VILEIROS[k][i][2],v.x+2,v.y+2,['#5f8f5a','#8f6a9a'][i]);add('m_'+k+i,'Vendedor de '+v.n.split(' ').pop(),v.x-4,v.y-1.5,'#a8763a','loja');add('h_'+k+i,'Curandeira de '+v.n.split(' ').pop(),v.x+5,v.y-1.5,'#d8d0c0','estalagem')});
  for(const [sent,lado] of Object.entries(MAPAS[k].saidas)){const [x,y]=PONTOS[lado],de=sent==='ida'?k:ORDEM[ORDEM.indexOf(k)-1],v=VIAGEM[de],ida=sent==='ida';
   add('porto_'+sent,ida?v.quem:(v.tipo==='barco'?'Barqueiro':'Sentinela da passagem'),x+(lado==='oeste'?3:lado==='leste'?-3:2),y+(lado==='norte'?2:lado==='sul'?-2:0),v.tipo==='barco'?'#27457a':'#6b5a4a','viagem',{sent,helm:v.tipo!=='barco'})}

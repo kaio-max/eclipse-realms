@@ -41,6 +41,8 @@ button:focus-visible{outline:2px solid var(--gold)}
 #pad{width:270px;height:170px;transform-origin:bottom right}
 #mag{right:92px;bottom:2px}#roll{right:8px;bottom:90px}#s2{right:80px;bottom:68px}#s3{right:6px;bottom:152px;height:54px!important;width:54px!important}#pot{right:154px;bottom:2px}#mpot{right:148px;bottom:66px}#talk{right:92px;bottom:136px}
 #s2,#s3,#mag{line-height:1.05;font-size:11px!important}
+#desp{right:214px;bottom:34px;border-color:#fff2a0!important;font-size:11px!important;line-height:1.05}
+.jogo{display:grid;gap:8px;margin:8px auto;justify-content:center}.jogo button{min-width:54px;min-height:44px;font-size:20px}.trilho{position:relative;height:28px;background:#000a;border:2px solid var(--line);border-radius:6px;margin:8px 0}.trilho i,.trilho b{position:absolute;top:0;bottom:0}
 #tela{position:absolute;inset:0;z-index:3;display:flex;flex-direction:column;background:linear-gradient(#15101ff5,#0d0b10fa);animation:entra .22s ease-out;touch-action:pan-y}
 #tela nav{display:flex;gap:4px;padding:6px;flex-wrap:wrap}#tela nav button{flex:1;padding:6px 4px}#tela button.on{background:var(--gold);color:#1d1a17}
 #tela section{flex:1;overflow:auto;padding:4px 16px 16px;animation:entra .25s ease-out}#tela h2,#tela h3{font-family:'Pirata One',serif;font-weight:400;color:var(--gold);margin:8px 0 4px}#tela p{margin:4px 0;white-space:pre-line}
@@ -59,7 +61,7 @@ input{font:16px sans-serif;padding:7px;background:#000a;color:var(--fg);border:2
 <div id="hud"><div id="lv"></div><div class="bar"><i id="hp" style="background:linear-gradient(#e86a5c,#9c2f2a)"></i></div><div class="bar"><i id="mp" style="background:linear-gradient(#6fb4ee,#2d6298)"></i></div><div class="bar" style="height:5px"><i id="xp" style="background:var(--gold)"></i></div><div id="quest"></div></div>
 <div id="top"><button id="mont" hidden>Montar</button><button id="bq">Menu</button><canvas id="mini" width="92" height="70" role="button" aria-label="Abrir mapa"></canvas></div>
 <div id="toast"></div>
-<div id="pad"><button id="atk">Atacar</button><button id="roll">Rolar</button><button id="mag">1</button><button id="s2">2</button><button id="s3">3</button><button id="pot">Vida</button><button id="mpot">Mana</button><button id="talk">Conversar</button><button id="blq">Bloquear</button></div>
+<div id="pad"><button id="atk">Atacar</button><button id="roll">Rolar</button><button id="mag">1</button><button id="s2">2</button><button id="s3">3</button><button id="pot">Vida</button><button id="mpot">Mana</button><button id="talk">Conversar</button><button id="blq">Bloquear</button><button id="desp" hidden>Despertar</button></div>
 <div id="dlg" hidden></div>
 <div id="viagem" hidden></div>
 <div id="tela" hidden></div>

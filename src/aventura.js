@@ -96,7 +96,7 @@ const por=(x,y,t)=>{map[y][x]=t;pintarMini(x,y)};
 function alcance(){const seen=new Uint8Array(W*H),st=[[150,116]];while(st.length){const [x,y]=st.pop(),n=x+y*W;if(x<1||x>=W-1||y<1||y>=219||seen[n]||!free(x,y))continue;seen[n]=1;st.push([x+1,y],[x-1,y],[x,y+1],[x,y-1])}return seen}
 
 function montarSegredos(k){let s=4243+ORDEM.indexOf(k)*7001;const rd=(a,b)=>(s=(s*16807)%2147483647,a+s%(b-a+1));
- const m=MAPAS[k],usados=[[150,115,30],...Object.values(m.chefes).map(([x,y])=>[x,y,14]),...m.vilas.map(([,x,y])=>[x,y,16]),...m.cavas.map(c=>[c[1],c[2],8]),...m.ruinas.map(([x,y])=>[x,y,9]),...Object.values(m.saidas).map(l=>[...PONTOS[l],18])];
+ const m=MAPAS[k],usados=[[150,115,48],...Object.values(m.chefes).map(([x,y])=>[x,y,14]),...m.vilas.map(([,x,y])=>[x,y,16]),...m.cavas.map(c=>[c[1],c[2],8]),...m.ruinas.map(([x,y])=>[x,y,9]),...Object.values(m.saidas).map(l=>[...PONTOS[l],18])];
  /* acha um retângulo livre de estradas, povoados e outros pontos */
  const sitio=(w,h,alc)=>{for(let t=0;t<6000;t++){const x=rd(8,W-9-w),y=rd(8,208-h),cx=x+w/2,cy=y+h/2,r=Math.max(w,h)/2;
    if(usados.some(([a,b,d])=>dist(cx,cy,a,b)<d+r))continue;if(k==='campos'&&y<52&&x+w>96&&x<204)continue;

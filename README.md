@@ -2,6 +2,12 @@
 
 RPG medieval 2D offline para Android, jogado na horizontal.
 
+## Versão 9.0
+
+- Capitais muradas, com torres, bairros e o palácio no centro.
+- Acampamentos de bandidos e construções abandonadas em cada reino.
+- Missão secreta das dez cartas (4% de chance) e missão divina com cinco provas, o Mestre Anzo e o Despertar.
+
 ## Versão 8.0
 
 - Tela inicial com conta Google (seletor de contas do Android), Opções e Jogar.
