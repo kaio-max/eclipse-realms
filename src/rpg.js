@@ -167,7 +167,8 @@ function fecharMenu(){$('tela').hidden=true;$('pad').hidden=false;paused=false;s
 const linha=(txt,sub,...bots)=>{const l=el('div',undefined,'linha'),t=el('span');t.append(el('b',txt),el('small',sub));l.append(t,...bots);return l};
 const PAGINAS={
  heroi(c){const cl=CLASSES[P.cls],esp=P.esp!==null?cl.esp[P.esp][0]:'';c.append(el('h2',P.nome+' · '+(esp||cl.n)+' · nível '+P.lv),el('p','Vida '+maxHp()+' · Mana '+maxMp()+' · Dano '+Math.round(RPG.dmg(ARMAS[P.weapon].m))+' · Defesa '+Math.round(RPG.def())+' · Crítico '+Math.round(RPG.crit()*100)+'% · Ouro '+P.gold));
-  c.append(el('p','Pontos de atributo: '+pontosAtr()));for(const k in ATR)c.append(linha(ATR[k][0]+' '+P.atr[k],ATR[k][1],bt('+',()=>{P.atr[k]++;abrirMenu()},pontosAtr()<1)));
+  c.append(el('p','Pontos de atributo: '+pontosAtr()));for(const k in ATR){const inp=document.createElement('input');inp.type='number';inp.min=1;inp.max=100;inp.value=1;inp.style.cssText='width:54px;margin-right:4px;font-size:14px;background:#000a;color:var(--fg);border:2px solid var(--line);border-radius:6px;padding:4px';
+   c.append(linha(ATR[k][0]+' '+P.atr[k],ATR[k][1],bt('+1',()=>{P.atr[k]++;abrirMenu()},pontosAtr()<1),inp,bt('Adicionar',()=>{const q=Math.max(1,Math.min(100,parseInt(inp.value)||1,pontosAtr()));if(q>0){P.atr[k]+=q;abrirMenu()}},pontosAtr()<1)))}
   if(P.esp===null){c.append(el('h3','Evolução (nível 10)'));cl.esp.forEach((e,i)=>c.append(linha(e[0],{dmg:'mais dano',def:'mais defesa',hp:'mais vida',spd:'mais rapidez',crit:'mais crítico',mp:'mais mana',summon:'mais invocações'}[e[1]],bt('Escolher',()=>{P.esp=i;hist('Tornou-se '+e[0]);abrirMenu()},P.lv<10))))}},
  hab(c){const cl=CLASSES[P.cls];c.append(el('h2','Árvore de '+cl.n),el('p','Pontos de habilidade: '+pontosHab()+' (um por nível)'));
   c.append(el('h3','Ativas'));cl.s.forEach((s,i)=>c.append(linha(s.n+' · '+(liberada(i)?'nível '+P.hab[i]+'/5':'libera no '+[1,3,6][i]),s.d+' · '+s.m+' mana · '+s.cd+' s',bt('Evoluir',()=>{P.hab[i]++;abrirMenu()},!liberada(i)||P.hab[i]>=5||pontosHab()<1))));
@@ -204,8 +205,8 @@ function criar(){paused=true;$('pad').hidden=true;const m=$('tela');m.hidden=fal
  desenha()}
 let c_,ctxAtual=null;
 /* desenha o herói no canvas pedido usando as mesmas formas do jogo */
-function pintarHeroi(cx,x,y){const ant=c;c=cx;const cl=CLASSES[P.cls];
- person(x,y,cl.cor,hero.moving?hero.walk:0,{cape:P.look.capa,hair:P.look.cabelo,skin:P.look.pele,fx:face[0],fy:face[1],helm:P.cls==='cavaleiro'||P.cls==='paladino'});
+function pintarHeroi(cx,x,y,sit){const ant=c;c=cx;const cl=CLASSES[P.cls];
+ person(x,y,cl.cor,sit?0:(hero.moving?hero.walk:0),{cape:P.look.capa,hair:P.look.cabelo,skin:P.look.pele,fx:face[0],fy:face[1],helm:P.cls==='cavaleiro'||P.cls==='paladino',sit});
  if(P.cls==='mago'||P.cls==='necromante')Pg([[x-10,y-18],[x+10,y-18],[x+2,y-36]],cl.cor);
  if(P.cls==='assassino'||P.cls==='arqueiro'){Pg([[x-9,y-13],[x,y-27],[x+9,y-13],[x+6,y-18],[x-6,y-18]],cl.cor)}
  if(P.cls==='berserker'){Pg([[x-8,y-18],[x-15,y-27],[x-5,y-22]],'#e8dcc0');Pg([[x+8,y-18],[x+15,y-27],[x+5,y-22]],'#e8dcc0')}

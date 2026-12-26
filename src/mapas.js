@@ -127,7 +127,7 @@ function povoar(k){NPCS.length=0;const add=(...a)=>NPCS.push(npc(...a));
 
 populate=function(){preparar();const k=P.mapa;carregar(k);const m=MAPAS[k];foes=[];items=[];shots=[];aliados=[];armadilhas=[];fx=[];parts=[];pesca=null;montado=false;area='';pet.x=P.x;pet.y=P.y;
  naCava=P.y>=220*T?Math.max(0,Math.min(1,Math.floor((P.x/T-6)/58))):null;
- const nivelar=(f,nv,forte)=>{f.nv=nv;if(!f.boss){const q=1+(nv-1)*.09;f.hp=f.max=Math.round(f.max*q*(forte||1));f.d=Math.round(f.d*(1+(nv-1)*.045));f.xp=Math.round(f.xp*q)}return f};
+ const nivelar=(f,nv,forte)=>{if(!f.boss){const q=1+(nv-1)*.09;f.hp=f.max=Math.round(f.max*q*(forte||1));f.d=Math.round(f.d*(1+(nv-1)*.045));f.xp=Math.round(f.xp*q);f.d=Math.round(f.d*2);nv+=50}f.nv=nv;return f};
  seed=99+ORDEM.indexOf(k);
  const lugar=reg=>{for(let i=0;i<9000;i++){const x=3+(rnd()*(W-6)|0),y=3+(rnd()*214|0);if(region(x,y)===reg&&free(x,y)&&!vilaEm(x,y)&&!arena(x,y)&&dist(x,y,150,115)>22)return[x*T+16,y*T+16]}return null};
  for(const [reg,kind,q] of m.bichos)for(let i=0;i<q;i++){const p=lugar(reg);if(p)foes.push(nivelar(mk(kind,...p),NIVEIS[k][reg]))}

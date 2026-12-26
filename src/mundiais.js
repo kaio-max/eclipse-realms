@@ -17,9 +17,9 @@ const MUNDIAIS={
   h:'Veio antes dos reinos. Observou o primeiro eclipse.',dica:'Ataca de longe e muda de lugar. Aproxime-se logo depois do teleporte.',
   fases:[['espiral','estacas'],['teleporte','espiral','estacas'],['teleporte','nevasca','espiral','invocar','estacas']],premio:['Olho da Lua (fênix)','elmo','fenix'],mat:'Luz lunar',titulo:'Testemunha do eclipse'}};
 for(const k in MUNDIAIS)FRAQ['w_'+k]=MUNDIAIS[k].fraco;
-const ESPERA=1800;
+const ESPERA=300;
 let perigos=[],pocas=[],nevasca=0;
-const estadoM=k=>P.mb[k]||(P.mb[k]={quando:P.tempo+480,n:0,onde:0});
+const estadoM=k=>P.mb[k]||(P.mb[k]={quando:P.tempo+120,n:0,onde:0});
 const vivoM=()=>foes.find(f=>f.mundo&&!f.dead);
 function ganharFrag(){P.frag++;if(P.frag>=3){P.frag-=3;P.selos++;toast('Três fragmentos: Selo de Invocação!')}}
 function surgir(){const k=P.mapa,d=MUNDIAIS[k],e=estadoM(k);if(masm||vivoM()||!MUNDIAL_PONTOS.length)return false;const [tx,ty]=MUNDIAL_PONTOS[e.onde%MUNDIAL_PONTOS.length],x=tx*T+16,y=ty*T+16;

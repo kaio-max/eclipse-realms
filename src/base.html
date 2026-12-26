@@ -3,6 +3,7 @@
 <style>
 /* layout: canvas em tela cheia; status à esquerda, minimapa à direita, ações no canto inferior direito */
 :root{--ink:#0d100f;--panel:#1d1a17;--line:#8a7444;--fg:#f0e6cb;--gold:#ecc055;--blood:#c8453d;--mana:#4b8fd0;color-scheme:dark}
+[hidden]{display:none!important}
 html,body{height:100%;overflow:hidden;background:var(--ink);color:var(--fg);font-family:'Alegreya Sans',system-ui,sans-serif;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 #wrap{position:relative;height:100%;touch-action:none}
 #c{display:block;width:100%;height:100%}
@@ -37,6 +38,9 @@ button:focus-visible{outline:2px solid var(--gold)}
 @media (orientation:portrait) and (pointer:coarse){#rot{display:flex}#rot.skip{display:none}}
 /* habilidades e telas */
 #viagem{position:absolute;inset:0;z-index:6;display:flex;align-items:center;justify-content:center;text-align:center;padding:20px;background:#07060c;color:var(--gold);font:28px 'Pirata One',serif;animation:entra .4s}
+#morte{position:absolute;inset:0;z-index:11;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:20px;background:radial-gradient(#3a0806ee,#0a0505f5);color:var(--fg);pointer-events:none;animation:entra .4s}
+#morte h2{font:34px 'Pirata One',serif;color:var(--blood);margin:0 0 10px}
+#morte p{margin:4px 0;font-size:16px;max-width:420px}
 #blq{right:170px;bottom:128px;width:66px!important;height:40px!important;border-radius:20px!important;font-size:11px!important}#tela nav button{font-size:12px}
 #pad{width:270px;height:170px;transform-origin:bottom right}
 #mag{right:92px;bottom:2px}#roll{right:8px;bottom:90px}#s2{right:80px;bottom:68px}#s3{right:6px;bottom:152px;height:54px!important;width:54px!important}#pot{right:154px;bottom:2px}#mpot{right:148px;bottom:66px}#talk{right:92px;bottom:136px}
@@ -64,6 +68,7 @@ input{font:16px sans-serif;padding:7px;background:#000a;color:var(--fg);border:2
 <div id="pad"><button id="atk">Atacar</button><button id="roll">Rolar</button><button id="mag">1</button><button id="s2">2</button><button id="s3">3</button><button id="pot">Vida</button><button id="mpot">Mana</button><button id="talk">Conversar</button><button id="blq">Bloquear</button><button id="desp" hidden>Despertar</button></div>
 <div id="dlg" hidden></div>
 <div id="viagem" hidden></div>
+<div id="morte" hidden></div>
 <div id="tela" hidden></div>
 <div id="menu"><img id="capa" src="@@CAPA@@" alt="Eclipse Realms"><nav><button id="entrar">Entrar com Google</button><button id="opcoes">Opções</button><button id="jogar">Jogar</button></nav></div>
 <div id="carga"><img src="@@CARREGANDO@@" alt=""><div><span>Carregando o reino…</span><i><b></b></i></div></div>
@@ -173,7 +178,8 @@ function atmosfera(cx,cy){const rg=region(P.x/T|0,P.y/T|0),dens=P.opt.qual?Math.
 /* ---------- interface ---------- */
 let paused=false,joy=null,shake=0;const keys={};
 function toast(m){$('toast').textContent=m;clearTimeout(toast.t);toast.t=setTimeout(()=>$('toast').textContent='',2600)}
-function gain(xp,gold){P.xp+=xp;P.gold+=gold;while(P.xp>=need()){P.xp-=need();P.lv++;P.hp=maxHp();P.mp=maxMp();beep(660,.4,'triangle',.1);toast('Nível '+P.lv+(P.lv===3?': magia de fogo liberada':'!'))}}
+const NIVEL_MAX=2500;
+function gain(xp,gold){P.gold+=gold;if(P.lv>=NIVEL_MAX){P.xp=0;return}P.xp+=xp;while(P.xp>=need()&&P.lv<NIVEL_MAX){P.xp-=need();P.lv++;P.hp=maxHp();P.mp=maxMp();beep(660,.4,'triangle',.1);toast('Nível '+P.lv+(P.lv===3?': magia de fogo liberada':P.lv>=NIVEL_MAX?' (máximo)':'!'))}if(P.lv>=NIVEL_MAX)P.xp=0}
 function dialog(title,text,opts){paused=true;joy=null;for(const k in keys)keys[k]=0;
  const d=$('dlg');d.hidden=false;$('pad').hidden=true;d.innerHTML='<h2></h2><p></p><div></div>';
  d.querySelector('h2').textContent=title;d.querySelector('p').textContent=text;
@@ -192,7 +198,8 @@ function shopOpts(n){const o=[];
  if(n.role==='forja'){for(const [k,l] of [['sw','Afiar arma'],['ar','Reforçar armadura']]){const m=mineral(k);o.push([l+' · '+custo(k)+' ouro'+(m?' + '+m+' minério':''),()=>pay(n,custo(k),()=>P[k]++,l+': feito',m)])}
   for(const k of CLASSES[P.cls].armas){const a=ARMAS[k];if(P.weapon===k||!a.price&&!P.own[k])continue;o.push(P.own[k]?['Equipar '+a.n,()=>{P.weapon=k;toast(a.n+' equipada');talk(n)}]:['Comprar '+a.n+' · '+a.price,()=>pay(n,a.price,()=>{P.own[k]=1;P.weapon=k},a.n+' equipada')])}}
  if(n.role==='alquimia')o.push(['Poção de vida · 18',()=>pay(n,18,()=>P.pots++,'Poção de vida')],['Poção de mana · 16',()=>pay(n,16,()=>P.mpots++,'Poção de mana')],['2 ervas viram 1 poção de vida',()=>{if(P.erva<2)return toast('Faltam ervas');P.erva-=2;P.pots++;talk(n)}]);
- if(n.role==='estalagem')o.push(['Dormir até o amanhecer · 15',()=>pay(n,15,()=>{P.hp=maxHp();P.mp=maxMp();clock=20},'Você acordou descansado')]);
+ if(n.role==='estalagem'){o.push(['Dormir até o amanhecer · 15',()=>pay(n,15,()=>{P.hp=maxHp();P.mp=maxMp();clock=20;P.pousada={mapa:P.mapa,x:n.x,y:n.y}},'Você acordou descansado')]);
+  o.push(['Marcar presença (ponto de retorno) · grátis',()=>{P.pousada={mapa:P.mapa,x:n.x,y:n.y};toast('Marcou presença em '+nomeReino(P.mapa));talk(n)}])}
  return o}
 
 /* ---------- missões ---------- */
@@ -288,9 +295,18 @@ function hurt(f,dmg){f.hp-=dmg;f.flash=.12;fx.push({x:f.x,y:f.y-f.r,txt:Math.rou
    else dialog(f.n+' caiu','Você obteve: '+f.relic+'.\nRelíquias: '+relics()+' de '+MINIS.length+'.'+(aberto()?'\n\nO portão do castelo se abriu ao norte.':''),[])}
   else P.k[f.k]=(P.k[f.k]||0)+1;save()}}
 function damage(d){if(hero.inv>0||paused)return;d=Math.max(3,d-P.ar*4);P.hp-=d;hero.inv=.6;shake=.2;beep(90,.18,'square',.08);fx.push({x:P.x,y:P.y-14,txt:'-'+Math.round(d),t:.6,c:'#ff6b60'});
- if(P.hp<=0){const lost=P.gold*.12|0;P.gold-=lost;P.x=150*T;P.y=117*T;P.hp=maxHp();P.mp=maxMp();shots=[];
-  for(const f of foes)if(f.boss&&!f.dead){f.hp=f.max;f.x=f.hx;f.y=f.hy;f.st='idle'}
-  dialog('Você caiu','Os aldeões trouxeram você de volta a Alvora. Perdeu '+lost+' de ouro.',[]);save()}}
+ if(P.hp<=0)morrer()}
+function morrer(){paused=true;$('pad').hidden=true;shots=[];
+ for(const f of foes)if(f.boss&&!f.dead){f.hp=f.max;f.x=f.hx;f.y=f.hy;f.st='idle'}
+ const lost=P.gold*.12|0;P.gold-=lost;
+ const roubados=[];const qtd=P.inv.length?Math.min(P.inv.length,1+Math.round(P.inv.length*.25+Math.random()*2)):0;
+ for(let k=0;k<qtd;k++)roubados.push(P.inv.splice(Math.floor(Math.random()*P.inv.length),1)[0]);
+ const destino=P.pousada||{mapa:P.mapa,x:150*T,y:117*T},tela=$('morte');
+ tela.innerHTML='<h2>Você caiu</h2><p>Os ladrões saquearam você enquanto estava morto.</p><p>Perdeu '+lost+' de ouro'+(roubados.length?' e '+roubados.length+' item(ns) da mochila':'')+'.</p>';
+ tela.hidden=false;
+ setTimeout(()=>{if(destino.mapa!==P.mapa){P.mapa=destino.mapa;populate()}
+  P.x=destino.x;P.y=destino.y;P.hp=maxHp();P.mp=maxMp();
+  tela.hidden=true;$('pad').hidden=false;paused=false;save()},5000)}
 const orb=(f,a,d,v)=>shots.push({x:f.x,y:f.y,vx:Math.cos(a)*v,vy:Math.sin(a)*v,d,t:3,ice:f.k==='gelo'||f.k==='espirito'||f.boss==='yeti'||f.boss==='cervo',fire:f.k==='diabrete'||f.boss==='dragao',arrow:f.k==='bandido'});
 function ring(f,n,off){for(let i=0;i<n;i++)orb(f,i/n*6.283+off,f.d*.7,145)}
 function bossAI(f,dt){
@@ -435,7 +451,7 @@ function prop(p){const {x,y}=p;
 function person(x,y,col,walk,o){o=o||{};const b=Math.sin(walk)*3,side=o.fx||0,back=(o.fy||0)<-.5;
  E(x+2,y+12,11,4,'#00000050');
  if(o.cape)Pg([[x-8,y-6],[x+8,y-6],[x+11-side*8,y+10+b/2],[x-11-side*8,y+10-b/2]],o.cape);
- R(x-6,y+4,5,7+b/2,'#2e2118');R(x+1,y+4,5,7-b/2,'#2e2118');
+ if(o.sit){R(x-11,y,7,6,'#2e2118');R(x+4,y,7,6,'#2e2118');R(x-10,y+5,9,3,'#2e2118');R(x+1,y+5,9,3,'#2e2118')}else{R(x-6,y+4,5,7+b/2,'#2e2118');R(x+1,y+4,5,7-b/2,'#2e2118')}
  R(x-9,y-8,18,15,'#1c1512');R(x-8,y-7,16,13,col);R(x-8,y-7,5,13,'#ffffff22');R(x-8,y+2,16,3,'#4a3118');R(x-2,y+2,4,3,'#ecc055');
  R(x-12,y-6+b/2,4,10,col);R(x+8,y-6-b/2,4,10,col);
  O(x,y-13,8.5,'#1c1512');O(x,y-13,7.5,o.skin||'#e8b88f');

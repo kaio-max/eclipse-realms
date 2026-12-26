@@ -128,7 +128,7 @@ update=function(dt){controle();if(paused)return;atualizarRpg(dt);comboT-=dt;if(P
 /* ---------- desenho ---------- */
 const heroiBase=pintarHeroi;
 pintarHeroi=function(cx,x,y){const ant=c;c=cx;const noJogo=cx===g;
- if(noJogo&&montado){const s=face[0]<0?-1:1,b=hero.moving?Math.sin(time*14)*4:0;E(x,y+16,22,6,'#0006');for(const [i,q] of [[-14,1],[-6,-1],[7,1],[14,-1]])R(x+i-2,y+4,5,13+b*q/2,'#4a2c16');E(x,y+2,20,10,'#7a4a26');Pg([[x+s*12,y-2],[x+s*24,y-18],[x+s*32,y-14],[x+s*22,y+4]],'#7a4a26');Pg([[x+s*24,y-18],[x+s*38,y-10],[x+s*30,y-7]],'#8a5830');Pg([[x+s*12,y-4],[x+s*24,y-20],[x+s*18,y-2]],'#2a160a');Pg([[x-s*18,y],[x-s*30,y+10+b],[x-s*19,y+6]],'#2a160a');R(x-8,y-7,16,6,'#8c2430');heroiBase(cx,x,y-13)}
+ if(noJogo&&montado){const s=face[0]<0?-1:1,b=hero.moving?Math.sin(time*14)*4:0;E(x,y+16,22,6,'#0006');for(const [i,q] of [[-14,1],[-6,-1],[7,1],[14,-1]])R(x+i-2,y+4,5,13+b*q/2,'#4a2c16');E(x,y+2,20,10,'#7a4a26');Pg([[x+s*12,y-2],[x+s*24,y-18],[x+s*32,y-14],[x+s*22,y+4]],'#7a4a26');Pg([[x+s*24,y-18],[x+s*38,y-10],[x+s*30,y-7]],'#8a5830');Pg([[x+s*12,y-4],[x+s*24,y-20],[x+s*18,y-2]],'#2a160a');Pg([[x-s*18,y],[x-s*30,y+10+b],[x-s*19,y+6]],'#2a160a');R(x-8,y-7,16,6,'#8c2430');heroiBase(cx,x,y-16,true)}
  else heroiBase(cx,x,y);
  if(noJogo){if(bloq){c.strokeStyle='#cfe0ff';c.lineWidth=5;const a=Math.atan2(face[1],face[0]);c.beginPath();c.arc(x,y-3,21,a-1,a+1);c.stroke()}if(P.titulo)label(P.titulo,x,y-(montado?48:34),'#ffd97a',9)}c=ant};
 const desenharRpg=draw;

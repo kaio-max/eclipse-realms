@@ -5,7 +5,7 @@
 const OG_ATIVO=true;
 /* etiquetas por e-mail; guardamos só o resumo para o endereço não ficar no código público */
 const DEVS=['jrnjvnxs7'];
-const TESTERS=[];
+const TESTERS=['1u2x6wruxtd'];
 const resumo=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
 const CONTA='eclipse-conta';
 let conta={email:'',nome:'',google:0,og:0};try{conta={...conta,...JSON.parse(localStorage.getItem(CONTA))}}catch(e){}
@@ -38,7 +38,8 @@ PAGINAS.dev=c=>{c.append(el('h2','Painel DEV'),el('p','Poderes de operador, para
  acao('Liberar reinos','Abre barcos e passagens',()=>ORDEM.forEach(k=>P.passe[k]=1));
  acao('Liberar andares','Masmorras deste reino até o 91',()=>CAVAS.forEach((_,i)=>P.abismo[chaveM(i)]=91));
  acao('5 Selos de Invocação','Para chamar chefes mundiais',()=>P.selos+=5);
- acao('Anoitecer','Para testar as estátuas',()=>clock=DAY*.7)};
+ acao('Anoitecer','Para testar as estátuas',()=>clock=DAY*.7);
+ acao('+500 XP de guilda','Para a(s) guilda(s) que você participa',()=>{let n=0;for(const k in GUILDAS)if(P.guildas[k]!==undefined){xpGuilda(k,500);n++}if(!n)toast('Você não está em nenhuma guilda')})};
 const menuC=abrirMenu;abrirMenu=function(a){if(ehDev()&&!noTitulo)ABAS.dev='DEV';else delete ABAS.dev;if(aba==='dev'&&!ABAS.dev)aba='heroi';menuC(a)};
 
 /* ---------- tela inicial ---------- */
