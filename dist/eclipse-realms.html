@@ -107,7 +107,7 @@ const CORTE={neve:[['elin','Rainha Elin','#6fa8d6'],['olaf','Olaf, o mercador','
 const novo=()=>({v:3,x:150*T,y:117*T,hp:100,mp:50,lv:1,xp:0,gold:50,pots:3,mpots:1,sw:1,ar:0,q:{},k:{},f:{},got:{},erva:0,minerio:0,wp:{campos0:1},own:{espada:1},weapon:'espada',acc:{},som:1});
 let P=novo();try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.q){P={...P,...s};if(s.v!==3){P.v=3;P.x=150*T;P.y=117*T;P.got={};P.wp={0:1}}}}catch(e){}
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(P))}catch(e){}};
-const maxHp=()=>RPG.hp(),maxMp=()=>RPG.mp(),need=()=>40+P.lv*35;
+const maxHp=()=>RPG.hp(),maxMp=()=>RPG.mp(),need=()=>Math.round(45+P.lv*48+P.lv*P.lv*.55);
 const ARMAS={espada:{n:'Espada',m:1,cd:.3,reach:46,arc:.2},machado:{n:'Machado',m:1.7,cd:.55,reach:48,arc:-.1,price:320},lanca:{n:'Lança',m:1.05,cd:.36,reach:84,arc:.82,price:300},adagas:{n:'Adagas',m:.66,cd:.17,reach:36,arc:.3,price:260}};
 const ACC={amuleto:{n:'Amuleto da vida (+50 vida)',p:280},botas:{n:'Botas velozes (+18% rapidez)',p:240},anel:{n:'Anel de mana (+30 mana)',p:220},lanterna:{n:'Lanterna (luz maior à noite)',p:90}};
 
@@ -360,7 +360,7 @@ function update(dt){
  shots=shots.filter(s=>s.t>0);
  items=items.filter(i=>{if(i.open||dist(P.x,P.y,i.x,i.y)>24)return true;P.got[i.id]=1;beep(990,.15,'triangle',.08);burst(i.x,i.y,'#ffe27a',12);
   if(i.type==='bau'){i.open=true;const gd=25+((i.x*7+i.y)%70|0),p=(i.x|0)%3;P.gold+=gd;if(p===0)P.pots++;if(p===1)P.mpots++;if(p===2)P.minerio++;toast('Baú: '+gd+' ouro e '+['poção de vida','poção de mana','minério'][p]);save();return true}
-  P[i.type]++;toast({erva:'Erva colhida',minerio:'Minério coletado',madeira:'Madeira recolhida',tecido:'Tecido encontrado',obsidiana:'Obsidiana extraída'}[i.type]);save();return false});
+  P[i.type]++;if(i.type==='minerio'&&P.cls==='minerador'){P.minerio++;burst(i.x,i.y,'#8fe0ff',8)}toast({erva:'Erva colhida',minerio:'Minério coletado'+(P.cls==='minerador'?' (x2, olho de minerador)':''),madeira:'Madeira recolhida',tecido:'Tecido encontrado',obsidiana:'Obsidiana extraída'}[i.type]);save();return false});
  for(const e of fx){e.t-=dt;if(e.txt!==undefined)e.y-=28*dt}fx=fx.filter(e=>e.t>0);
  for(const p of parts){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=160*dt*(p.vx?1:0)}parts=parts.filter(p=>p.t>0)}
 
@@ -588,7 +588,10 @@ const CLASSES={
   p:['Pacto sombrio','Legião','Essência'],esp:[['Lich','mp',.35],['Senhor dos ossos','summon',2]]},
  berserker:{n:'Berserker',d:'Força bruta e impacto.',cor:'#8a2a20',hp:1.2,mp:.7,dmg:1.2,def:0,spd:1.03,armas:['machado','espada'],
   s:[S('Esmagar','area',2.2,12,6,'#ff6a3c','Terremoto ao redor'),S('Salto brutal','dash',2.6,14,7,'#ffb050','Salta sobre os inimigos'),S('Fúria','buff',2,20,20,'#ff2010','Dobra o dano por 8 s')],
-  p:['Sede de sangue','Músculos','Teimosia'],esp:[['Destruidor','dmg',.25],['Imortal','hp',.3]]}};
+  p:['Sede de sangue','Músculos','Teimosia'],esp:[['Destruidor','dmg',.25],['Imortal','hp',.3]]},
+ minerador:{n:'Minerador',d:'Carrega uma picareta que também corta como espada; coleta minério em dobro.',cor:'#8a6d3c',hp:1.1,mp:.85,dmg:1,def:1,spd:.98,armas:['picareta'],
+  s:[S('Golpe de picareta','area',1.8,12,5,'#c8a060','Estilhaça rocha e inimigos ao redor'),S('Carga de pólvora','proj',2,16,6,'#ff9a3c','Lança um explosivo que detona no impacto'),S('Veio de ferro','buff',1.6,18,16,'#8fe0ff','Arma endurece: +60% de dano por 8 s')],
+  p:['Braços de ferreiro','Fôlego de mina','Olho de minerador'],esp:[['Olho de minerador','dmg',.18],['Veio rico','def',4]]}};
 /* efeito de cada passiva, por posição: +dano, +vida, +defesa (por nível) */
 const PASS=[['dmg',.05,'+5% de dano'],['hp',.06,'+6% de vida'],['def',2,'+2 de defesa']];
 const ATR={for:['Força','+3% de dano de arma'],vig:['Vigor','+12 de vida'],agi:['Agilidade','+1% rapidez e crítico'],int:['Intelecto','+4% de habilidade, +5 mana']};
@@ -596,6 +599,7 @@ const LIMITE_ATR={agi:75};
 
 ARMAS.arco={n:'Arco',m:.95,cd:.42,reach:260,arc:0,ranged:'flecha'};
 ARMAS.cajado={n:'Cajado',m:.9,cd:.45,reach:240,arc:0,ranged:'orbe'};
+ARMAS.picareta={n:'Picareta',m:1.3,cd:.48,reach:46,arc:-.05,price:280};
 
 /* ---------- itens ---------- */
 const RAR=[['Comum','#d8d2c0',1],['Incomum','#6fd46a',1.5],['Raro','#5aa8ff',2.2],['Épico','#c070ff',3.2],['Lendário','#ffa62b',4.8]];
@@ -1004,27 +1008,27 @@ const MAPAS={
   cavas:[['Catacumbas de Alvora',196,90,['esqueleto','morcego'],5],['Toca das Aranhas',52,170,['aranha','slime'],7]],
   ruinas:[[24,30],[270,200],[96,58]],saidas:{ida:'oeste'},
   bichos:[['campos','slime',60],['campos','lobo',14],['floresta','lobo',50],['floresta','aranha',34],['pantano','aranha',26],['pantano','slime',26],['montanha','morcego',34],['montanha','esqueleto',24],['montanha','bandido',12],['castelo','esqueleto',40],['castelo','gelo',8],['castelo','diabrete',8]],
-  coisas:[['floresta','erva',18],['pantano','erva',12],['montanha','minerio',18],['floresta','madeira',16],['campos','bau',14],['floresta','bau',10],['montanha','bau',10],['pantano','bau',8],['castelo','bau',6]]},
+  coisas:[['floresta','erva',18],['pantano','erva',12],['montanha','minerio',32],['campos','minerio',8],['floresta','madeira',16],['campos','bau',14],['floresta','bau',10],['montanha','bau',10],['pantano','bau',8],['castelo','bau',6]]},
  neve:{capital:'Geada, a cidade de gelo',vilas:[['Refúgio Branco',62,52],['Vila dos Caçadores',216,178]],
   chefes:{yeti:[52,188]},cavas:[['Gruta de Cristal',92,92,['gelo','alfa'],11],['Fenda Gelada',236,68,['gelo','morcego'],13]],
   ruinas:[[30,30],[250,28],[130,200]],saidas:{volta:'leste',ida:'sul'},
   bichos:[['neve','alfa',110],['neve','gelo',80],['neve','morcego',20],['montanha','morcego',26],['montanha','esqueleto',26],['floresta','lobo',24]],
-  coisas:[['neve','minerio',20],['floresta','erva',10],['neve','bau',26],['montanha','bau',12],['floresta','bau',6]]},
+  coisas:[['neve','minerio',22],['montanha','minerio',32],['floresta','erva',10],['neve','bau',26],['montanha','bau',12],['floresta','bau',6]]},
  deserto:{capital:'Sahir, a cidade dourada',vilas:[['Oásis de Amir',84,150],['Posto das Caravanas',222,58]],
   chefes:{escorpiao:[238,184]},cavas:[['Tumba de Sahir',196,150,['esqueleto','escorpiao'],14],['Cisterna Seca',96,70,['escorpiao','morcego'],15]],
   ruinas:[[40,28],[268,30],[130,196]],saidas:{volta:'norte',ida:'leste'},
   bichos:[['deserto','escorpiao',110],['deserto','bandido',70],['deserto','esqueleto',30],['montanha','morcego',30],['montanha','bandido',20],['campos','slime',16]],
-  coisas:[['campos','erva',12],['montanha','minerio',18],['deserto','tecido',16],['deserto','bau',28],['montanha','bau',10],['campos','bau',6]]},
+  coisas:[['campos','erva',12],['montanha','minerio',34],['deserto','minerio',10],['deserto','tecido',16],['deserto','bau',28],['montanha','bau',10],['campos','bau',6]]},
  brasa:{capital:'Brasa, a forja do mundo',vilas:[['Vila das Cinzas',76,168],['Forte Obsidiana',212,54]],
   chefes:{dragao:[244,184]},cavas:[['Minas Ardentes',104,70,['diabrete','salamandra'],18],['Coração do Vulcão',200,150,['salamandra','esqueleto'],19]],
   ruinas:[[30,28],[262,26],[120,198]],saidas:{volta:'oeste',ida:'norte'},
   bichos:[['brasa','diabrete',100],['brasa','salamandra',90],['brasa','morcego',30],['montanha','esqueleto',34],['montanha','bandido',16],['castelo','esqueleto',30]],
-  coisas:[['brasa','minerio',24],['brasa','obsidiana',16],['brasa','bau',26],['montanha','bau',10],['castelo','bau',8]]},
+  coisas:[['brasa','minerio',30],['montanha','minerio',34],['brasa','obsidiana',16],['brasa','bau',26],['montanha','bau',10],['castelo','bau',8]]},
  luna:{capital:'Lunaris, o bosque encantado',vilas:[['Vilarejo das Luzes',70,66],['Clareira Antiga',230,152]],
   chefes:{cervo:[52,170]},cavas:[['Caverna Lunar',100,142,['espirito','cogumelo'],21],['Raízes do Mundo',214,70,['cogumelo','aranha'],22]],
   ruinas:[[30,28],[266,26],[260,196]],saidas:{volta:'sul'},
   bichos:[['luna','cogumelo',100],['luna','espirito',90],['luna','aranha',30],['pantano','aranha',26],['pantano','slime',20],['floresta','lobo',34]],
-  coisas:[['luna','erva',20],['pantano','erva',8],['luna','bau',30],['pantano','bau',8],['floresta','bau',8]]}};
+  coisas:[['luna','erva',20],['pantano','erva',8],['luna','minerio',26],['pantano','minerio',14],['luna','bau',30],['pantano','bau',8],['floresta','bau',8]]}};
 
 /* níveis por mapa */
 const NIVEIS={campos:{campos:1,floresta:3,pantano:5,montanha:7,castelo:18},neve:{neve:80,montanha:95,floresta:70},deserto:{deserto:130,montanha:150,campos:110},brasa:{brasa:190,montanha:210,castelo:230},luna:{luna:260,pantano:280,floresta:240}};

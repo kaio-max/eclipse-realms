@@ -27,7 +27,10 @@ const CLASSES={
   p:['Pacto sombrio','Legião','Essência'],esp:[['Lich','mp',.35],['Senhor dos ossos','summon',2]]},
  berserker:{n:'Berserker',d:'Força bruta e impacto.',cor:'#8a2a20',hp:1.2,mp:.7,dmg:1.2,def:0,spd:1.03,armas:['machado','espada'],
   s:[S('Esmagar','area',2.2,12,6,'#ff6a3c','Terremoto ao redor'),S('Salto brutal','dash',2.6,14,7,'#ffb050','Salta sobre os inimigos'),S('Fúria','buff',2,20,20,'#ff2010','Dobra o dano por 8 s')],
-  p:['Sede de sangue','Músculos','Teimosia'],esp:[['Destruidor','dmg',.25],['Imortal','hp',.3]]}};
+  p:['Sede de sangue','Músculos','Teimosia'],esp:[['Destruidor','dmg',.25],['Imortal','hp',.3]]},
+ minerador:{n:'Minerador',d:'Carrega uma picareta que também corta como espada; coleta minério em dobro.',cor:'#8a6d3c',hp:1.1,mp:.85,dmg:1,def:1,spd:.98,armas:['picareta'],
+  s:[S('Golpe de picareta','area',1.8,12,5,'#c8a060','Estilhaça rocha e inimigos ao redor'),S('Carga de pólvora','proj',2,16,6,'#ff9a3c','Lança um explosivo que detona no impacto'),S('Veio de ferro','buff',1.6,18,16,'#8fe0ff','Arma endurece: +60% de dano por 8 s')],
+  p:['Braços de ferreiro','Fôlego de mina','Olho de minerador'],esp:[['Olho de minerador','dmg',.18],['Veio rico','def',4]]}};
 /* efeito de cada passiva, por posição: +dano, +vida, +defesa (por nível) */
 const PASS=[['dmg',.05,'+5% de dano'],['hp',.06,'+6% de vida'],['def',2,'+2 de defesa']];
 const ATR={for:['Força','+3% de dano de arma'],vig:['Vigor','+12 de vida'],agi:['Agilidade','+1% rapidez e crítico'],int:['Intelecto','+4% de habilidade, +5 mana']};
@@ -35,6 +38,7 @@ const LIMITE_ATR={agi:75};
 
 ARMAS.arco={n:'Arco',m:.95,cd:.42,reach:260,arc:0,ranged:'flecha'};
 ARMAS.cajado={n:'Cajado',m:.9,cd:.45,reach:240,arc:0,ranged:'orbe'};
+ARMAS.picareta={n:'Picareta',m:1.3,cd:.48,reach:46,arc:-.05,price:280};
 
 /* ---------- itens ---------- */
 const RAR=[['Comum','#d8d2c0',1],['Incomum','#6fd46a',1.5],['Raro','#5aa8ff',2.2],['Épico','#c070ff',3.2],['Lendário','#ffa62b',4.8]];

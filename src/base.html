@@ -107,7 +107,7 @@ const CORTE={neve:[['elin','Rainha Elin','#6fa8d6'],['olaf','Olaf, o mercador','
 const novo=()=>({v:3,x:150*T,y:117*T,hp:100,mp:50,lv:1,xp:0,gold:50,pots:3,mpots:1,sw:1,ar:0,q:{},k:{},f:{},got:{},erva:0,minerio:0,wp:{campos0:1},own:{espada:1},weapon:'espada',acc:{},som:1});
 let P=novo();try{const s=JSON.parse(localStorage.getItem(SAVE));if(s&&s.q){P={...P,...s};if(s.v!==3){P.v=3;P.x=150*T;P.y=117*T;P.got={};P.wp={0:1}}}}catch(e){}
 const save=()=>{try{localStorage.setItem(SAVE,JSON.stringify(P))}catch(e){}};
-const maxHp=()=>RPG.hp(),maxMp=()=>RPG.mp(),need=()=>40+P.lv*35;
+const maxHp=()=>RPG.hp(),maxMp=()=>RPG.mp(),need=()=>Math.round(45+P.lv*48+P.lv*P.lv*.55);
 const ARMAS={espada:{n:'Espada',m:1,cd:.3,reach:46,arc:.2},machado:{n:'Machado',m:1.7,cd:.55,reach:48,arc:-.1,price:320},lanca:{n:'Lança',m:1.05,cd:.36,reach:84,arc:.82,price:300},adagas:{n:'Adagas',m:.66,cd:.17,reach:36,arc:.3,price:260}};
 const ACC={amuleto:{n:'Amuleto da vida (+50 vida)',p:280},botas:{n:'Botas velozes (+18% rapidez)',p:240},anel:{n:'Anel de mana (+30 mana)',p:220},lanterna:{n:'Lanterna (luz maior à noite)',p:90}};
 
@@ -360,7 +360,7 @@ function update(dt){
  shots=shots.filter(s=>s.t>0);
  items=items.filter(i=>{if(i.open||dist(P.x,P.y,i.x,i.y)>24)return true;P.got[i.id]=1;beep(990,.15,'triangle',.08);burst(i.x,i.y,'#ffe27a',12);
   if(i.type==='bau'){i.open=true;const gd=25+((i.x*7+i.y)%70|0),p=(i.x|0)%3;P.gold+=gd;if(p===0)P.pots++;if(p===1)P.mpots++;if(p===2)P.minerio++;toast('Baú: '+gd+' ouro e '+['poção de vida','poção de mana','minério'][p]);save();return true}
-  P[i.type]++;toast({erva:'Erva colhida',minerio:'Minério coletado',madeira:'Madeira recolhida',tecido:'Tecido encontrado',obsidiana:'Obsidiana extraída'}[i.type]);save();return false});
+  P[i.type]++;if(i.type==='minerio'&&P.cls==='minerador'){P.minerio++;burst(i.x,i.y,'#8fe0ff',8)}toast({erva:'Erva colhida',minerio:'Minério coletado'+(P.cls==='minerador'?' (x2, olho de minerador)':''),madeira:'Madeira recolhida',tecido:'Tecido encontrado',obsidiana:'Obsidiana extraída'}[i.type]);save();return false});
  for(const e of fx){e.t-=dt;if(e.txt!==undefined)e.y-=28*dt}fx=fx.filter(e=>e.t>0);
  for(const p of parts){p.t-=dt;p.x+=p.vx*dt;p.y+=p.vy*dt;p.vy+=160*dt*(p.vx?1:0)}parts=parts.filter(p=>p.t>0)}
 

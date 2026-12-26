@@ -16,27 +16,27 @@ const MAPAS={
   cavas:[['Catacumbas de Alvora',196,90,['esqueleto','morcego'],5],['Toca das Aranhas',52,170,['aranha','slime'],7]],
   ruinas:[[24,30],[270,200],[96,58]],saidas:{ida:'oeste'},
   bichos:[['campos','slime',60],['campos','lobo',14],['floresta','lobo',50],['floresta','aranha',34],['pantano','aranha',26],['pantano','slime',26],['montanha','morcego',34],['montanha','esqueleto',24],['montanha','bandido',12],['castelo','esqueleto',40],['castelo','gelo',8],['castelo','diabrete',8]],
-  coisas:[['floresta','erva',18],['pantano','erva',12],['montanha','minerio',18],['floresta','madeira',16],['campos','bau',14],['floresta','bau',10],['montanha','bau',10],['pantano','bau',8],['castelo','bau',6]]},
+  coisas:[['floresta','erva',18],['pantano','erva',12],['montanha','minerio',32],['campos','minerio',8],['floresta','madeira',16],['campos','bau',14],['floresta','bau',10],['montanha','bau',10],['pantano','bau',8],['castelo','bau',6]]},
  neve:{capital:'Geada, a cidade de gelo',vilas:[['Refúgio Branco',62,52],['Vila dos Caçadores',216,178]],
   chefes:{yeti:[52,188]},cavas:[['Gruta de Cristal',92,92,['gelo','alfa'],11],['Fenda Gelada',236,68,['gelo','morcego'],13]],
   ruinas:[[30,30],[250,28],[130,200]],saidas:{volta:'leste',ida:'sul'},
   bichos:[['neve','alfa',110],['neve','gelo',80],['neve','morcego',20],['montanha','morcego',26],['montanha','esqueleto',26],['floresta','lobo',24]],
-  coisas:[['neve','minerio',20],['floresta','erva',10],['neve','bau',26],['montanha','bau',12],['floresta','bau',6]]},
+  coisas:[['neve','minerio',22],['montanha','minerio',32],['floresta','erva',10],['neve','bau',26],['montanha','bau',12],['floresta','bau',6]]},
  deserto:{capital:'Sahir, a cidade dourada',vilas:[['Oásis de Amir',84,150],['Posto das Caravanas',222,58]],
   chefes:{escorpiao:[238,184]},cavas:[['Tumba de Sahir',196,150,['esqueleto','escorpiao'],14],['Cisterna Seca',96,70,['escorpiao','morcego'],15]],
   ruinas:[[40,28],[268,30],[130,196]],saidas:{volta:'norte',ida:'leste'},
   bichos:[['deserto','escorpiao',110],['deserto','bandido',70],['deserto','esqueleto',30],['montanha','morcego',30],['montanha','bandido',20],['campos','slime',16]],
-  coisas:[['campos','erva',12],['montanha','minerio',18],['deserto','tecido',16],['deserto','bau',28],['montanha','bau',10],['campos','bau',6]]},
+  coisas:[['campos','erva',12],['montanha','minerio',34],['deserto','minerio',10],['deserto','tecido',16],['deserto','bau',28],['montanha','bau',10],['campos','bau',6]]},
  brasa:{capital:'Brasa, a forja do mundo',vilas:[['Vila das Cinzas',76,168],['Forte Obsidiana',212,54]],
   chefes:{dragao:[244,184]},cavas:[['Minas Ardentes',104,70,['diabrete','salamandra'],18],['Coração do Vulcão',200,150,['salamandra','esqueleto'],19]],
   ruinas:[[30,28],[262,26],[120,198]],saidas:{volta:'oeste',ida:'norte'},
   bichos:[['brasa','diabrete',100],['brasa','salamandra',90],['brasa','morcego',30],['montanha','esqueleto',34],['montanha','bandido',16],['castelo','esqueleto',30]],
-  coisas:[['brasa','minerio',24],['brasa','obsidiana',16],['brasa','bau',26],['montanha','bau',10],['castelo','bau',8]]},
+  coisas:[['brasa','minerio',30],['montanha','minerio',34],['brasa','obsidiana',16],['brasa','bau',26],['montanha','bau',10],['castelo','bau',8]]},
  luna:{capital:'Lunaris, o bosque encantado',vilas:[['Vilarejo das Luzes',70,66],['Clareira Antiga',230,152]],
   chefes:{cervo:[52,170]},cavas:[['Caverna Lunar',100,142,['espirito','cogumelo'],21],['Raízes do Mundo',214,70,['cogumelo','aranha'],22]],
   ruinas:[[30,28],[266,26],[260,196]],saidas:{volta:'sul'},
   bichos:[['luna','cogumelo',100],['luna','espirito',90],['luna','aranha',30],['pantano','aranha',26],['pantano','slime',20],['floresta','lobo',34]],
-  coisas:[['luna','erva',20],['pantano','erva',8],['luna','bau',30],['pantano','bau',8],['floresta','bau',8]]}};
+  coisas:[['luna','erva',20],['pantano','erva',8],['luna','minerio',26],['pantano','minerio',14],['luna','bau',30],['pantano','bau',8],['floresta','bau',8]]}};
 
 /* níveis por mapa */
 const NIVEIS={campos:{campos:1,floresta:3,pantano:5,montanha:7,castelo:18},neve:{neve:80,montanha:95,floresta:70},deserto:{deserto:130,montanha:150,campos:110},brasa:{brasa:190,montanha:210,castelo:230},luna:{luna:260,pantano:280,floresta:240}};
