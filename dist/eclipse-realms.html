@@ -289,6 +289,7 @@ window.voltar=()=>{if(!$('tela').hidden){if($('tela').querySelector('nav'))fecha
 /* ---------- regras ---------- */
 function burst(x,y,c,n){for(let i=0;i<n&&parts.length<250;i++){const a=Math.random()*6.283,s=30+Math.random()*110;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,t:.3+Math.random()*.4,c})}}
 function hurt(f,dmg){f.hp-=dmg;f.flash=.12;fx.push({x:f.x,y:f.y-f.r,txt:Math.round(dmg),t:.6});burst(f.x,f.y,f.c,5);
+ if(typeof tem==='function'&&tem('aniversario')){burst(f.x,f.y-f.r-4,'#ff8a3d',10);fx.push({x:f.x,y:f.y-f.r-18,txt:'Happy Birthday!',t:.9,c:'#ffb347'})}
  if(f.hp<=0){f.dead=35;burst(f.x,f.y,f.c,18);beep(120,.2,'square',.06);gain(f.xp,f.g);fx.push({x:f.x,y:f.y,txt:'+'+f.g+' ouro',t:1,c:'#ffd45a'});
   if(f.boss&&!f.masm){P.f[f.boss]=1;f.dead=1e9;shots=[];shake=.6;
    if(f.boss==='rei')dialog('Vitória','A coroa cai e as cinzas se apagam. Alvora está livre.\n\nVocê chegou ao nível '+P.lv+' e pode continuar explorando.',[]);
@@ -604,7 +605,7 @@ const preco=i=>Math.round(12*RAR[i.r][2]*RAR[i.r][2]*(1+i.il*.1));
 function dar(item){if(P.inv.length>=40){P.gold+=preco(item);toast('Mochila cheia: item vendido');return}P.inv.push(item);toast(RAR[item.r][0]+': '+item.n);if(item.r>=3)hist('Encontrou '+item.n+' ('+RAR[item.r][0]+')')}
 
 /* ---------- atributos derivados ---------- */
-function bonus(k){let v=0;for(const s in P.eq){const i=P.eq[s];if(i&&SLOTS[s][1]===k&&(!i.arma||CLASSES[P.cls].armas.includes(i.arma)))v+=valorItem(i)}
+function bonus(k){let v=0;for(const s in P.eq){const i=P.eq[s];if(i&&i.ef==='aniversario')continue;if(i&&SLOTS[s][1]===k&&(!i.arma||CLASSES[P.cls].armas.includes(i.arma)))v+=valorItem(i)}
  PASS.forEach(([pk,pv],n)=>{if(pk===k)v+=pv*(P.pas[n]||0)});
  if(P.esp!==null){const e=CLASSES[P.cls].esp[P.esp];if(e[1]===k)v+=e[2]}
  return v}
@@ -1609,7 +1610,7 @@ CONQ.push(['santuario','Guardião das runas','Recolha a relíquia de um santuár
  ['fundador','Fundador','Funde sua própria guilda',()=>!!P.minhaG,200,'Fundador']);
 
 const prepararS=preparar;
-preparar=function(){const d={guildas:{},contratos:{},prazos:{},cont:{},segr:{},dicas:{},mb:{},mats:{},capas:{},histG:[],tempo:0,reliquias:0,moedasG:0,sede:0,selos:0,frag:0,fenixT:0,minhaG:null,expedicao:'',lamina:0,inicioG:Date.now(),modoDeus:0};for(const k in d)if(P[k]===undefined)P[k]=d[k];prepararS()};
+preparar=function(){const d={guildas:{},contratos:{},prazos:{},cont:{},segr:{},dicas:{},mb:{},mats:{},capas:{},histG:[],tempo:0,reliquias:0,moedasG:0,sede:0,selos:0,frag:0,fenixT:0,minhaG:null,expedicao:'',lamina:0,inicioG:Date.now(),modoDeus:0,codigos:{}};for(const k in d)if(P[k]===undefined)P[k]=d[k];prepararS()};
 preparar();
 /* ===== Conta, etiquetas, tela inicial e painel de desenvolvedor ===== */
 
@@ -1618,7 +1619,7 @@ preparar();
 const OG_ATIVO=true;
 /* etiquetas por e-mail; guardamos só o resumo para o endereço não ficar no código público */
 const DEVS=['jrnjvnxs7'];
-const TESTERS=['1u2x6wruxtd'];
+const TESTERS=['1u2x6wruxtd','1q9e0timxb9'];
 const resumo=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
 const CONTA='eclipse-conta';
 let conta={email:'',nome:'',google:0,og:0};try{conta={...conta,...JSON.parse(localStorage.getItem(CONTA))}}catch(e){}
@@ -1804,6 +1805,21 @@ const devH=PAGINAS.dev;PAGINAS.dev=c=>{devH(c);c.append(linha('Achar uma carta',
 CONQ.push(['cronista','Cronista','Reúna as dez cartas',()=>P.cartas>=10,2000,'Cronista'],['desperto','Desperto','Desperte com o Mestre Anzo',()=>!!P.desperto,3000,'Desperto']);
 const prepararH=preparar;
 preparar=function(){const d={cartas:0,vistos:{},buscas:{},provas:{},provaBase:{},desperto:0};for(const k in d)if(P[k]===undefined)P[k]=d[k];prepararH()};
+
+/* ---------- códigos de resgate ---------- */
+const CODIGOS={'happy birthday':()=>unico('Varinha de Aniversário (comemorativa)','arma','aniversario')};
+const optPagH=PAGINAS.opt;
+PAGINAS.opt=c=>{optPagH(c);
+ c.append(el('h3','Código'));
+ const inp=document.createElement('input');inp.type='text';inp.placeholder='Digite um código';
+ inp.style.cssText='width:100%;max-width:260px;font-size:14px;background:#000a;color:var(--fg);border:2px solid var(--line);border-radius:6px;padding:6px;margin:4px 0;display:block';
+ c.append(inp);
+ c.append(linha('Resgatar código','Cada código só pode ser usado uma vez neste save',bt('Resgatar',()=>{
+  const cod=(inp.value||'').trim().toLowerCase();if(!cod)return;
+  if(!CODIGOS[cod]){toast('Código inválido');return}
+  if(P.codigos[cod]){toast('Você já resgatou esse código');return}
+  P.codigos[cod]=1;CODIGOS[cod]();toast('Código resgatado!');save();abrirMenu()
+ })))};
 preparar();
 
 populate();resize();requestAnimationFrame(loop);

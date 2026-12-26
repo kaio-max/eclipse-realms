@@ -5,7 +5,7 @@
 const OG_ATIVO=true;
 /* etiquetas por e-mail; guardamos só o resumo para o endereço não ficar no código público */
 const DEVS=['jrnjvnxs7'];
-const TESTERS=['1u2x6wruxtd'];
+const TESTERS=['1u2x6wruxtd','1q9e0timxb9'];
 const resumo=s=>{let a=0xdeadbeef,b=0x41c6ce57;for(let i=0;i<s.length;i++){const c=s.charCodeAt(i);a=Math.imul(a^c,2654435761);b=Math.imul(b^c,1597334677)}a=Math.imul(a^(a>>>16),2246822507)^Math.imul(b^(b>>>13),3266489909);b=Math.imul(b^(b>>>16),2246822507)^Math.imul(a^(a>>>13),3266489909);return(4294967296*(2097151&b)+(a>>>0)).toString(36)};
 const CONTA='eclipse-conta';
 let conta={email:'',nome:'',google:0,og:0};try{conta={...conta,...JSON.parse(localStorage.getItem(CONTA))}}catch(e){}

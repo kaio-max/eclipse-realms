@@ -151,5 +151,5 @@ CONQ.push(['santuario','Guardião das runas','Recolha a relíquia de um santuár
  ['fundador','Fundador','Funde sua própria guilda',()=>!!P.minhaG,200,'Fundador']);
 
 const prepararS=preparar;
-preparar=function(){const d={guildas:{},contratos:{},prazos:{},cont:{},segr:{},dicas:{},mb:{},mats:{},capas:{},histG:[],tempo:0,reliquias:0,moedasG:0,sede:0,selos:0,frag:0,fenixT:0,minhaG:null,expedicao:'',lamina:0,inicioG:Date.now(),modoDeus:0};for(const k in d)if(P[k]===undefined)P[k]=d[k];prepararS()};
+preparar=function(){const d={guildas:{},contratos:{},prazos:{},cont:{},segr:{},dicas:{},mb:{},mats:{},capas:{},histG:[],tempo:0,reliquias:0,moedasG:0,sede:0,selos:0,frag:0,fenixT:0,minhaG:null,expedicao:'',lamina:0,inicioG:Date.now(),modoDeus:0,codigos:{}};for(const k in d)if(P[k]===undefined)P[k]=d[k];prepararS()};
 preparar();

@@ -289,6 +289,7 @@ window.voltar=()=>{if(!$('tela').hidden){if($('tela').querySelector('nav'))fecha
 /* ---------- regras ---------- */
 function burst(x,y,c,n){for(let i=0;i<n&&parts.length<250;i++){const a=Math.random()*6.283,s=30+Math.random()*110;parts.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s-40,t:.3+Math.random()*.4,c})}}
 function hurt(f,dmg){f.hp-=dmg;f.flash=.12;fx.push({x:f.x,y:f.y-f.r,txt:Math.round(dmg),t:.6});burst(f.x,f.y,f.c,5);
+ if(typeof tem==='function'&&tem('aniversario')){burst(f.x,f.y-f.r-4,'#ff8a3d',10);fx.push({x:f.x,y:f.y-f.r-18,txt:'Happy Birthday!',t:.9,c:'#ffb347'})}
  if(f.hp<=0){f.dead=35;burst(f.x,f.y,f.c,18);beep(120,.2,'square',.06);gain(f.xp,f.g);fx.push({x:f.x,y:f.y,txt:'+'+f.g+' ouro',t:1,c:'#ffd45a'});
   if(f.boss&&!f.masm){P.f[f.boss]=1;f.dead=1e9;shots=[];shake=.6;
    if(f.boss==='rei')dialog('Vitória','A coroa cai e as cinzas se apagam. Alvora está livre.\n\nVocê chegou ao nível '+P.lv+' e pode continuar explorando.',[]);

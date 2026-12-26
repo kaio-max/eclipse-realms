@@ -49,7 +49,7 @@ const preco=i=>Math.round(12*RAR[i.r][2]*RAR[i.r][2]*(1+i.il*.1));
 function dar(item){if(P.inv.length>=40){P.gold+=preco(item);toast('Mochila cheia: item vendido');return}P.inv.push(item);toast(RAR[item.r][0]+': '+item.n);if(item.r>=3)hist('Encontrou '+item.n+' ('+RAR[item.r][0]+')')}
 
 /* ---------- atributos derivados ---------- */
-function bonus(k){let v=0;for(const s in P.eq){const i=P.eq[s];if(i&&SLOTS[s][1]===k&&(!i.arma||CLASSES[P.cls].armas.includes(i.arma)))v+=valorItem(i)}
+function bonus(k){let v=0;for(const s in P.eq){const i=P.eq[s];if(i&&i.ef==='aniversario')continue;if(i&&SLOTS[s][1]===k&&(!i.arma||CLASSES[P.cls].armas.includes(i.arma)))v+=valorItem(i)}
  PASS.forEach(([pk,pv],n)=>{if(pk===k)v+=pv*(P.pas[n]||0)});
  if(P.esp!==null){const e=CLASSES[P.cls].esp[P.esp];if(e[1]===k)v+=e[2]}
  return v}

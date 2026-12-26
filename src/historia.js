@@ -134,4 +134,19 @@ const devH=PAGINAS.dev;PAGINAS.dev=c=>{devH(c);c.append(linha('Achar uma carta',
 CONQ.push(['cronista','Cronista','Reúna as dez cartas',()=>P.cartas>=10,2000,'Cronista'],['desperto','Desperto','Desperte com o Mestre Anzo',()=>!!P.desperto,3000,'Desperto']);
 const prepararH=preparar;
 preparar=function(){const d={cartas:0,vistos:{},buscas:{},provas:{},provaBase:{},desperto:0};for(const k in d)if(P[k]===undefined)P[k]=d[k];prepararH()};
+
+/* ---------- códigos de resgate ---------- */
+const CODIGOS={'happy birthday':()=>unico('Varinha de Aniversário (comemorativa)','arma','aniversario')};
+const optPagH=PAGINAS.opt;
+PAGINAS.opt=c=>{optPagH(c);
+ c.append(el('h3','Código'));
+ const inp=document.createElement('input');inp.type='text';inp.placeholder='Digite um código';
+ inp.style.cssText='width:100%;max-width:260px;font-size:14px;background:#000a;color:var(--fg);border:2px solid var(--line);border-radius:6px;padding:6px;margin:4px 0;display:block';
+ c.append(inp);
+ c.append(linha('Resgatar código','Cada código só pode ser usado uma vez neste save',bt('Resgatar',()=>{
+  const cod=(inp.value||'').trim().toLowerCase();if(!cod)return;
+  if(!CODIGOS[cod]){toast('Código inválido');return}
+  if(P.codigos[cod]){toast('Você já resgatou esse código');return}
+  P.codigos[cod]=1;CODIGOS[cod]();toast('Código resgatado!');save();abrirMenu()
+ })))};
 preparar();
