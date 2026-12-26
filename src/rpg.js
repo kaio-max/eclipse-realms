@@ -31,6 +31,7 @@ const CLASSES={
 /* efeito de cada passiva, por posição: +dano, +vida, +defesa (por nível) */
 const PASS=[['dmg',.05,'+5% de dano'],['hp',.06,'+6% de vida'],['def',2,'+2 de defesa']];
 const ATR={for:['Força','+3% de dano de arma'],vig:['Vigor','+12 de vida'],agi:['Agilidade','+1% rapidez e crítico'],int:['Intelecto','+4% de habilidade, +5 mana']};
+const LIMITE_ATR={agi:75};
 
 ARMAS.arco={n:'Arco',m:.95,cd:.42,reach:260,arc:0,ranged:'flecha'};
 ARMAS.cajado={n:'Cajado',m:.9,cd:.45,reach:240,arc:0,ranged:'orbe'};
@@ -168,7 +169,8 @@ const linha=(txt,sub,...bots)=>{const l=el('div',undefined,'linha'),t=el('span')
 const PAGINAS={
  heroi(c){const cl=CLASSES[P.cls],esp=P.esp!==null?cl.esp[P.esp][0]:'';c.append(el('h2',P.nome+' · '+(esp||cl.n)+' · nível '+P.lv),el('p','Vida '+maxHp()+' · Mana '+maxMp()+' · Dano '+Math.round(RPG.dmg(ARMAS[P.weapon].m))+' · Defesa '+Math.round(RPG.def())+' · Crítico '+Math.round(RPG.crit()*100)+'% · Ouro '+P.gold));
   c.append(el('p','Pontos de atributo: '+pontosAtr()));for(const k in ATR){const inp=document.createElement('input');inp.type='number';inp.min=1;inp.max=100;inp.value=1;inp.style.cssText='width:54px;margin-right:4px;font-size:14px;background:#000a;color:var(--fg);border:2px solid var(--line);border-radius:6px;padding:4px';
-   c.append(linha(ATR[k][0]+' '+P.atr[k],ATR[k][1],bt('+1',()=>{P.atr[k]++;abrirMenu()},pontosAtr()<1),inp,bt('Adicionar',()=>{const q=Math.max(1,Math.min(100,parseInt(inp.value)||1,pontosAtr()));if(q>0){P.atr[k]+=q;abrirMenu()}},pontosAtr()<1)))}
+   const teto=LIMITE_ATR[k]?LIMITE_ATR[k]-P.atr[k]:100,cheio=teto<=0;
+   c.append(linha(ATR[k][0]+' '+P.atr[k]+(LIMITE_ATR[k]?' (máx '+LIMITE_ATR[k]+')':''),ATR[k][1],bt('+1',()=>{P.atr[k]++;abrirMenu()},pontosAtr()<1||cheio),inp,bt('Adicionar',()=>{const q=Math.max(1,Math.min(100,teto,parseInt(inp.value)||1,pontosAtr()));if(q>0){P.atr[k]+=q;abrirMenu()}},pontosAtr()<1||cheio)))}
   if(P.esp===null){c.append(el('h3','Evolução (nível 10)'));cl.esp.forEach((e,i)=>c.append(linha(e[0],{dmg:'mais dano',def:'mais defesa',hp:'mais vida',spd:'mais rapidez',crit:'mais crítico',mp:'mais mana',summon:'mais invocações'}[e[1]],bt('Escolher',()=>{P.esp=i;hist('Tornou-se '+e[0]);abrirMenu()},P.lv<10))))}},
  hab(c){const cl=CLASSES[P.cls];c.append(el('h2','Árvore de '+cl.n),el('p','Pontos de habilidade: '+pontosHab()+' (um por nível)'));
   c.append(el('h3','Ativas'));cl.s.forEach((s,i)=>c.append(linha(s.n+' · '+(liberada(i)?'nível '+P.hab[i]+'/5':'libera no '+[1,3,6][i]),s.d+' · '+s.m+' mana · '+s.cd+' s',bt('Evoluir',()=>{P.hab[i]++;abrirMenu()},!liberada(i)||P.hab[i]>=5||pontosHab()<1))));

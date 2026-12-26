@@ -39,7 +39,7 @@ const MAPAS={
   coisas:[['luna','erva',20],['pantano','erva',8],['luna','bau',30],['pantano','bau',8],['floresta','bau',8]]}};
 
 /* níveis por mapa */
-const NIVEIS={campos:{campos:1,floresta:3,pantano:5,montanha:7,castelo:18},neve:{neve:10,montanha:11,floresta:9},deserto:{deserto:13,montanha:14,campos:12},brasa:{brasa:17,montanha:18,castelo:19},luna:{luna:20,pantano:21,floresta:19}};
+const NIVEIS={campos:{campos:1,floresta:3,pantano:5,montanha:7,castelo:18},neve:{neve:80,montanha:95,floresta:70},deserto:{deserto:130,montanha:150,campos:110},brasa:{brasa:190,montanha:210,castelo:230},luna:{luna:260,pantano:280,floresta:240}};
 
 /* ---------- viagem entre reinos ---------- */
 const VIAGEM={

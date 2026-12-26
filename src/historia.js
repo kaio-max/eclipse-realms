@@ -27,20 +27,26 @@ function locais(k){let s=911+ORDEM.indexOf(k)*5501;const rd=(a,b)=>(s=(s*16807)%
 
 /* ---------- as dez cartas ---------- */
 const CARTAS=[
- ['Carta de um escriba','Antes das cinzas havia um só reino. O rei Vaelor uniu Alvora, Geada, Sahir, Brasa e Lunaris sem erguer a espada mais de três vezes. Diziam que ele ouvia antes de mandar.'],
- ['Bilhete de uma ama','A princesa Ilse nasceu num eclipse. O rei chorou de alegria e mandou acender lanternas nas cinco capitais. A rainha disse que nunca o vira tão feliz.'],
- ['Diário de um curandeiro','A febre levou a menina em nove dias. Tentei tudo. O rei não dorme. Pergunta a cada sábio se a morte pode ser convencida a devolver o que levou.'],
- ['Mapa anotado','O rei subiu a serra até o mosteiro do mestre Anzo. Anotação na margem: "o monge sabe despertar o que dorme nas pessoas. Disse que os mortos não dormem, e negou o pedido."'],
- ['Ordem real rasgada','Por decreto, as relíquias das cinco civilizações serão levadas a Alvora. Quem recusar terá a cidade fechada. Assinado Vaelor, e a tinta atravessa o papel.'],
- ['Carta de um ferreiro','Mandou-me fundir as cinco relíquias numa coroa. Perguntei para quê. Respondeu: para que ninguém que eu ame morra outra vez. A coroa saiu fria e cinzenta.'],
- ['Relato de um soldado','Na noite do segundo eclipse ele pôs a coroa. O céu não voltou. Os mortos do castelo se levantaram, mas nenhum era a princesa. Eram só ossos obedecendo.'],
- ['Carta da rainha','Meu marido, você drenou a terra para encher um vazio. O gigante de pedra acordou, o inverno ganhou fome, a areia engole caravanas. Ilse teria medo de você.'],
- ['Confissão de um conselheiro','Fomos nós que dissemos que daria certo. Os cinco conselheiros levaram as relíquias de volta às escondidas e as enterraram sob estátuas. Sem elas, o Rei Sombrio não pode sair do castelo.'],
- ['Última folha de Anzo','Ele ainda pode ser libertado. Quem reunir esta história não odeia o rei: entende. Só quem entende pode despertar. Acenda os cinco altares, um em cada reino, e suba até mim.']];
+ ['Carta de um escriba','Antes do eclipse, o mundo já era dividido, mas tinha um dono.\n\nAlvora, a terra verde. Geada, a terra do inverno. Sahir, a terra da areia. Brasa, a terra do fogo. E Lunaris, a terra da lua.\n\nCinco reinos, cinco povos, cinco jeitos de viver. E por cima de todos eles, um rei só: Vaelor.\n\nVaelor não era um tirano. Estas folhas não falam dele com ódio no começo, falam com respeito. Ele era o rei que tinha juntado o que vivia separado. O povo confiava nele. Os cinco conselheiros, um de cada reino, sentavam ao lado dele.\n\nEle tinha uma rainha. E tinha uma filha.'],
+ ['Bilhete de uma ama','A princesa Ilse.\n\nIlse nasceu na noite de um eclipse. Não um eclipse qualquer, o eclipse que todo mundo em Lunaris temia. Os velhos diziam que criança nascida naquela noite não pertence só a esse mundo. Pertence aos dois.\n\nVaelor não ligou. Para ele, Ilse era só a filha dele. E era a coisa que ele mais amava no mundo.'],
+ ['Diário de um curandeiro','Ilse adoeceu ainda criança.\n\nNão foi uma doença comum. Chamamos de febre, mas nenhum curandeiro de Alvora conseguiu baixar ela. A menina queimava por dentro, falava dormindo, chamava por coisas que ninguém via.\n\nVaelor fez de tudo. Chamou curandeiro, chamou mago, chamou sacerdote. Nada.\n\nEntão ele chamou Mestre Anzo.'],
+ ['Mapa anotado','Anzo era o único homem que entendia do outro lado. O único que sabia o que dorme atrás do eclipse. Vaelor pediu, implorou, ofereceu o reino inteiro.\n\nAnzo negou.\n\nNão por maldade. Anzo sabia o que acontece quando alguém volta. Ele sabia que o que volta não é a pessoa. E ele tentou avisar o rei.\n\nVaelor não aceitou o não.\n\nE Ilse morreu.'],
+ ['Ordem real rasgada','Um rei que perde a filha e aceita, vira um rei triste. Vaelor não aceitou. Ele virou outra coisa.\n\nEm cada reino existia uma relíquia. Cinco no total, uma guardada em cada terra. Elas não eram tesouro, eram selo: coisa antiga, feita para manter o equilíbrio entre o mundo dos vivos e o que dorme do outro lado. Ninguém juntava as cinco. Era proibido.\n\nVaelor mandou buscar as cinco.'],
+ ['Carta de um ferreiro','Ele levou todas para o ferreiro real e mandou fundir. Não numa espada. Não num escudo.\n\nNuma coroa.\n\nEu obedeci, porque ordem de rei não se discute. Mas escrevo aqui, escondido, o que aconteceu na forja: as cinco relíquias não derreteram como metal comum. Elas gritaram. E a coroa que saiu de lá não saiu dourada, nem brilhando de poder.\n\nSaiu fria e cinzenta. Como cinza de coisa morta.'],
+ ['Relato de um soldado','Na noite em que a coroa ficou pronta, o céu fechou de novo: o segundo eclipse.\n\nVaelor subiu até a sala do trono, sozinho, e pôs a coroa na cabeça. O céu não voltou. A luz não retornou direito. E no castelo, os mortos se levantaram.\n\nGuardas mortos há anos. Servos enterrados no pátio. Reis antigos na cripta. Todos de pé, todos esperando ordem.\n\nVaelor procurou no meio deles. Chamou o nome dela. Gritou o nome dela.\n\nNenhum deles era a Ilse. Eram só ossos obedecendo.'],
+ ['Carta da rainha','Meu marido começou a drenar a terra. A coroa pedia força, e ele tirava essa força do próprio reino. De cada terra, um pouco. Depois muito. Depois tudo que conseguia.\n\nE a terra respondeu do jeito que terra responde quando roubam dela: acordando o que estava dormindo.\n\nEm Alvora, o gigante de pedra acordou. Em Geada, o inverno ganhou fome. Em Sahir, a areia começou a engolir caravanas. Em Brasa, o fogo da terra subiu. E em Lunaris, a coisa que dorme atrás da lua ganhou um caminho para cá.\n\nEle não virou monstro porque quis poder. Ele virou monstro porque não aguentou o silêncio do quarto dela.'],
+ ['Confissão de um conselheiro','Quem salvou o mundo de acabar naquela época não foi um herói. Fomos nós, os cinco conselheiros, um de cada reino.\n\nNão conseguimos matar Vaelor. Ninguém consegue, com a coroa na cabeça dele. Então fizemos a única coisa possível: tiramos a força dele.\n\nRoubamos as relíquias de volta, e cada um enterrou a relíquia do seu reino sob uma estátua, longe, escondida. Sem as cinco alimentando ele de fora, o Rei Sombrio não pode sair do castelo. Está preso lá até hoje, cercado pelos mortos que obedecem e que nunca são a Ilse.'],
+ ['Última folha de Anzo','Não escrevo como matar o Rei Sombrio.\n\nEscrevo que ele ainda pode ser libertado. Vaelor ainda está lá dentro, embaixo da coroa. O rei que amava a filha ainda existe, preso no próprio luto, e é o luto que alimenta a coroa, não o contrário.\n\nQuem reunir esta história inteira vai entender o rei em vez de odiar ele. E só quem entende consegue fazer o ritual: acender os cinco altares, um em cada reino. Cada altar aceso devolve à terra o que foi drenado dela, e enfraquece a coroa.\n\nDepois dos cinco acesos, suba até o castelo. Não para matar. Para tirar a coroa da cabeça de um pai que nunca conseguiu enterrar a filha.']];
 const CHANCE=.04;
+/* pagina cartas longas: se não couber de uma vez, mostra "na folha de trás" com um botão Passar */
+function paginar(t,n){const r=[];let s=t;while(s.length>n){let i=s.lastIndexOf('\n\n',n);if(i<30)i=s.lastIndexOf(' ',n);if(i<0)i=n;r.push(s.slice(0,i).trim());s=s.slice(i).trim()}r.push(s);return r}
+function lerCarta(titulo,texto,extra){const pgs=paginar(texto,380);let i=0;
+ const mostra=()=>{const ult=i===pgs.length-1,tit=titulo+(pgs.length>1?' · folha '+(i+1)+' de '+pgs.length+(i?' (verso)':''):'');
+  dialog(tit,pgs[i]+(ult&&extra?extra:''),ult?[]:[['Passar »',()=>{i++;mostra()}]])};
+ mostra()}
 function acharCarta(){if(P.cartas>=10)return false;const n=P.cartas++,[t,txt]=CARTAS[n];beep(523,.6,'sine',.1);setTimeout(()=>beep(784,.8,'sine',.09),250);hist('Carta '+P.cartas+'/10: '+t);
  const extra=P.cartas===1?'\n\nMissão secreta iniciada: Ecos do Passado. Veja a aba Crônicas no menu.':P.cartas===10?'\n\nMissão divina liberada: O Caminho do Despertar. Altares surgiram nos cinco reinos.':'';
- save();dialog('Carta '+P.cartas+' de 10 · '+t,txt+extra,[]);if(P.cartas===10)erguer();return true}
+ save();lerCarta('Carta '+P.cartas+' de 10 · '+t,txt,extra);if(P.cartas===10)erguer();return true}
 const tentarCarta=()=>Math.random()<CHANCE&&acharCarta();
 
 /* ---------- missão divina: altares, provas e o mosteiro ---------- */
@@ -132,8 +138,15 @@ PAGINAS.cron=c=>{c.append(el('h2','Ecos do Passado · '+P.cartas+' de 10'),el('p
 const menuH=abrirMenu;abrirMenu=function(a){if(P.cartas>0)ABAS.cron='Crônicas';else delete ABAS.cron;if(aba==='cron'&&!ABAS.cron)aba='heroi';menuH(a)};
 const devH=PAGINAS.dev;PAGINAS.dev=c=>{devH(c);c.append(linha('Achar uma carta','Teste da história',bt('Usar',()=>{fecharMenu();acharCarta()},P.cartas>=10)),linha('Concluir as provas','Exige 10 cartas',bt('Usar',()=>{for(const k of ORDEM)P.provas[k]=2;erguer();save();abrirMenu()},P.cartas<10)))};
 CONQ.push(['cronista','Cronista','Reúna as dez cartas',()=>P.cartas>=10,2000,'Cronista'],['desperto','Desperto','Desperte com o Mestre Anzo',()=>!!P.desperto,3000,'Desperto']);
+CONQ.push(['lenda_viva','Lenda viva','Alcance o nível máximo (2500)',()=>P.lv>=2500,10000,'Lenda Viva'],
+ ['comemorativo','Comemorativo','Resgate um código de evento',()=>!!(P.codigos&&Object.keys(P.codigos).length),300,'Comemorativo'],
+ ['flagelo5','Flagelo dos cinco','Derrote os cinco chefes mundiais',()=>Object.keys(MUNDIAIS).every(k=>P.mb[k]?.n>0),4000,'Flagelo dos Cinco'],
+ ['guildeiro','Guildeiro lendário','Alcance o nível 10 em uma guilda',()=>Object.keys(GUILDAS).some(k=>nivelG(k)>=10),3000,'Guildeiro Lendário'],
+ ['viajante5','Andarilho dos cinco reinos','Viaje para os cinco reinos',()=>ORDEM.every(k=>P.visitados&&P.visitados[k]),800,'Andarilho dos Cinco Reinos']);
+const viajarH=viajar;
+viajar=function(destino,chegada){P.visitados=P.visitados||{};P.visitados[destino]=1;viajarH(destino,chegada)};
 const prepararH=preparar;
-preparar=function(){const d={cartas:0,vistos:{},buscas:{},provas:{},provaBase:{},desperto:0};for(const k in d)if(P[k]===undefined)P[k]=d[k];prepararH()};
+preparar=function(){const d={cartas:0,vistos:{},buscas:{},provas:{},provaBase:{},desperto:0,visitados:{campos:1}};for(const k in d)if(P[k]===undefined)P[k]=d[k];prepararH()};
 
 /* ---------- códigos de resgate ---------- */
 const CODIGOS={'happy birthday':()=>unico('Varinha de Aniversário (comemorativa)','arma','aniversario')};
