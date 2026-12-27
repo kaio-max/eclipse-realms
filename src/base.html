@@ -520,7 +520,7 @@ function draw(){
  for(const p of props){const w=p.w||60;if(p.x+w>cx-60&&p.x<cx+sw+60&&p.y>cy-200&&p.y<cy+sh+80)add(p.by,()=>prop(p))}
  for(const i of items){if(i.x<cx-30||i.x>cx+sw+30||i.y<cy-30||i.y>cy+sh+30)continue;add(i.y,()=>{const {x,y}=i;E(x,y+7,10,4,'#00000040');
   if(i.type==='erva'){R(x-1,y-6,2,12,'#1f4d1a');E(x-5,y-3,5,3,'#8fdc62');E(x+5,y-6,5,3,'#8fdc62');O(x,y-10,3,'#f4e06a')}
-  else if(i.type==='minerio'){Pg([[x-10,y+6],[x-6,y-5],[x+3,y-8],[x+10,y+6]],'#565b66');Pg([[x-3,y-2],[x+1,y-12],[x+5,y-2]],'#8fe0ff')}
+  else if(i.type==='minerio'){if(typeof MINERIO_IMG==='object'&&MINERIO_IMG.complete&&MINERIO_IMG.naturalWidth>0)g.drawImage(MINERIO_IMG,x-13,y-22,26,26);else{Pg([[x-10,y+6],[x-6,y-5],[x+3,y-8],[x+10,y+6]],'#565b66');Pg([[x-3,y-2],[x+1,y-12],[x+5,y-2]],'#8fe0ff')}}
   else if(i.type==='madeira'){for(const [a,b] of [[-6,2],[4,3],[-1,-5]]){R(x+a-8,y+b-4,17,8,'#7a4a24');O(x+a+9,y+b,4,'#d8ac70')}}
   else if(i.type==='tecido'){R(x-10,y-6,20,13,'#e8e0c8');R(x-10,y-2,20,3,'#2f8c8f');R(x-10,y+3,20,2,'#c8453d')}
   else if(i.type==='obsidiana'){Pg([[x-10,y+6],[x-5,y-9],[x+3,y-4],[x+7,y-12],[x+11,y+6]],'#1a1020');Pg([[x-5,y-9],[x-1,y-1],[x-7,y+4]],'#8a5fc0')}
