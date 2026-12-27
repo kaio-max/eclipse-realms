@@ -41,15 +41,15 @@ function golpe(f){const d=MUNDIAIS[f.mundo],a=f.a,dp=dist(P.x,P.y,f.x,f.y),fase=
  if(a==='teleporte'){burst(f.x,f.y,d.aura,30);for(let i=0;i<20;i++){const an=Math.random()*6.283,x=P.x+Math.cos(an)*200,y=P.y+Math.sin(an)*200;if(!hit(x,y,13)){f.x=x;f.y=y;break}}burst(f.x,f.y,d.aura,30);ring(f,14,.2);f.exposto=2.5}
  if(a==='investida'){f.st='dash';f.t=.55;return}
  if(a==='mergulho'){f.st='fundo';f.t=2.2;return}
- f.st='chase';f.cd=fase===3?1:fase===2?1.4:1.8}
+ f.st='chase';f.cd=fase===4?.6:fase===3?1:fase===2?1.4:1.8}
 const iaS=bossAI;
 bossAI=function(f,dt){if(!f.mundo)return iaS(f,dt);const d=MUNDIAIS[f.mundo],dp=dist(P.x,P.y,f.x,f.y)||1;
  if(dist(P.x,P.y,f.hx,f.hy)>15*T){f.st='idle';f.hp=Math.min(f.max,f.hp+f.max*dt*.1);f.x=f.hx;f.y=f.hy;f.fase=1;perigos=[];pocas=[];nevasca=0;return}
  if(f.st==='idle'){f.st='chase';f.cd=1.5;toast(d.dica)}
- const fase=f.hp>f.max*.66?1:f.hp>f.max*.33?2:3;if(fase>f.fase){f.fase=fase;f.i=0;shake=.8;ring(f,20,.1);toast(d.n+': fase '+fase+' de 3');beep(90,.8,'sawtooth',.12)}
+ const fase=f.hp>f.max*.66?1:f.hp>f.max*.33?2:f.hp>f.max*.12?3:4;if(fase>f.fase){f.fase=fase;f.i=0;shake=.8;ring(f,20,.1);toast(d.n+(fase===4?': FÚRIA!':': fase '+fase+' de 3'));beep(90,.8,'sawtooth',.12)}
  f.t-=dt;f.exposto-=dt;if(f.eco>0){f.eco-=dt;if(f.eco<=0&&f.fase>1)ring(f,14,.22)}
  if(f.st==='chase'){f.cd-=dt;const longe=f.mundo==='luna'?170:f.r+14;if(dp>longe)move(f,(P.x-f.x)/dp*f.s*(1+f.fase*.12)*dt,(P.y-f.y)/dp*f.s*(1+f.fase*.12)*dt,13);if(dp<f.r+12)damage(f.d*.6);
-  if(f.cd<=0){const l=d.fases[f.fase-1];f.a=l[f.i++%l.length];f.st='wind';f.t=[1,.85,.7][f.fase-1];f.vx=(P.x-f.x)/dp;f.vy=(P.y-f.y)/dp}}
+  if(f.cd<=0){const l=d.fases[Math.min(f.fase,3)-1];f.a=l[f.i++%l.length];f.st='wind';f.t=[1,.85,.7,.55][f.fase-1];f.vx=(P.x-f.x)/dp;f.vy=(P.y-f.y)/dp}}
  else if(f.st==='wind'){if(f.t<=0)golpe(f)}
  else if(f.st==='dash'){move(f,f.vx*390*dt,f.vy*390*dt,13);burst(f.x,f.y+30,'#cbb89a',2);if(dp<f.r+10)damage(f.d*1.2);if(f.t<=0){f.st='chase';f.cd=1.2}}
  else if(f.st==='fundo'){if(f.t>.6&&dp>8){move(f,(P.x-f.x)/dp*175*dt,(P.y-f.y)/dp*175*dt,13)}if(Math.random()<.5)burst(f.x,f.y,'#e8c87a',1);if(f.t<=0){f.st='chase';f.cd=1.6;f.exposto=2;shake=.6;burst(f.x,f.y,'#e8c87a',40);if(dist(P.x,P.y,f.x,f.y)<95)damage(f.d*1.5);fx.push({x:f.x,y:f.y,ring:95,t:.35,cor:d.aura})}}};

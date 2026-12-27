@@ -70,3 +70,107 @@ function rankingGuildas(){
 const guilC=PAGINAS.guil;
 PAGINAS.guil=c=>{guilC(c);c.append(el('h3','Top 5 guildas'),el('p','Números do seu aparelho. Crescem com o tempo de jogo.'));
  rankingGuildas().forEach(([n,v],i)=>c.append(linha((i+1)+'º '+n,Math.round(v)+' membros')))};
+
+/* ---------- arquivo de documentos: 10 por reino, versões contraditórias ---------- */
+const ARQ_TEMAS=['O que causou o eclipse','Onde está a coroa','Quem era Anzo','O que aconteceu com Ilse','Quem era Vaelor'];
+/* ordem dos 10 documentos de cada reino: tema 0 (A,B), tema 1 (A,B)... */
+const ARQ={
+ campos:['Em Alvora dizem que o eclipse veio depois que o rei mandou cortar o carvalho do bosque sagrado. A árvore caiu e o céu escureceu no mesmo dia.',
+  'Um velho pastor disse que os sinos das muralhas tocaram ao contrário na véspera do eclipse. Ninguém quis ouvir o aviso.',
+  'A coroa passou pelas mãos do ferreiro real de Alvora e foi trancada no cofre do castelo. A chave sumiu com o último conselheiro.',
+  'Há quem diga que a coroa está escondida sob a fonte da praça. Ela não é vista desde que a água parou de correr.',
+  'Anzo visitou Alvora uma única vez. Trouxe um saco de sementes e disse que o campo precisava esquecer o rei.',
+  'Anzo é lembrado aqui como traidor. Recusou ajudar o rei, e por isso o rei mandou queimar o santuário dele nas colinas.',
+  'A princesa Ilse brincava nos campos. Quando adoeceu, o campo murchou junto com ela, e as flores só voltaram depois do funeral.',
+  'Ilse não morreu. Dizem que fugiu pela floresta com a capa vermelha e ainda aparece nas noites de lua cheia.',
+  'O Rei Vaelor era justo antes do primeiro eclipse. O retrato dele no salão do castelo ainda olha para o sul.',
+  'Vaelor sempre foi um tirano disfarçado de pai. Alvora só se calou porque tinha medo do que ele faria com as colheitas.'],
+ neve:['Geada diz que o eclipse nasceu quando um rio congelado guardou algo que nunca deveria ter sido tirado da terra.',
+  'Os mineiros de Geada ouviram um barulho embaixo da montanha dias antes do céu escurecer. Fugiram antes que o céu caísse.',
+  'Os ferreiros de Geada forjaram a coroa com gelo de uma geleira. A peça era leve como vento e fria como ferro.',
+  'A coroa não foi forjada em Geada. Foi levada para o norte por alguém que atravessou o lago congelado e nunca voltou.',
+  'Anzo morava no santuário de luz, no alto da montanha. Dizem que caminhava sobre a neve sem deixar pegadas.',
+  'Anzo era um charlatão. Vendia água benta a viajantes e fugiu com as moedas quando o eclipse começou.',
+  'Ilse esteve em Geada no inverno. A febre cedeu quando ela pôs as mãos na neve, como se a neve a aceitasse.',
+  'Ilse adoeceu aqui e morreu no santuário. Os geadenses enterraram o corpo sob o gelo para que o frio a guardasse.',
+  'Vaelor visitou Geada para pedir ajuda ao mestre Anzo. Saiu sem respostas e com o rosto mais duro do que quando chegou.',
+  'Em Geada, Vaelor é chamado de rei de gelo. Não pelo frio, mas porque nada que ele tocava conseguia derreter.'],
+ deserto:['Em Sahir contam que o eclipse foi o ouro dos reis sendo cobrado. A areia escureceu como se o sol tivesse virado cinza.',
+  'Os caravaneiros dizem que o eclipse não tem causa. Ele chegou no dia em que o último poço da rota secou.',
+  'A coroa foi enterrada no deserto para que ninguém a encontrasse. Dizem que a areia a engole nas noites de vento.',
+  'A coroa foi comprada por um mercador de Sahir, que a vendeu a um rei estrangeiro. O dinheiro sumiu com a caravana.',
+  'Anzo passou pelas dunas como um peregrino. Deixou com a rainha um mapa de um oásis que só aparece uma vez por século.',
+  'Anzo era visto como profeta em Sahir, mas os sacerdotes diziam que ele mentia. Quando o rei o chamou, ele sumiu na tempestade.',
+  'Ilse nunca esteve em Sahir. A história dela foi inventada pelos caravaneiros para explicar a sombra que cobria o horizonte.',
+  'Ilse atravessou o deserto a pé, sozinha, com um cântaro vazio. Dizem que chegou a uma cidade enterrada e não quis mais falar.',
+  'Vaelor mandou abrir cem poços em Sahir antes do eclipse. Muitos secaram antes de dar água, e o rei nunca explicou por quê.',
+  'A rainha de Sahir escreveu que Vaelor era um pai amoroso que se perdeu. Ele amava a filha; o problema era o resto.'],
+ brasa:['Em Brasa, o eclipse foi causado pela fornalha que nunca apagou. O fogo subiu tanto que cobriu o sol de fumaça.',
+  'Os forjadores dizem que o eclipse veio quando o último martelo bateu na coroa. O som cruzou o vulcão e acordou algo embaixo.',
+  'A coroa foi fundida no coração da forja de Brasa. As cinco relíquias derreteram juntas, e o metal ainda estala quando esquenta.',
+  'A coroa nunca tocou o fogo. Foi moldada com cera e areia, e o ouro foi trocado por ferro antes do fim.',
+  'Anzo esteve em Brasa uma noite. Disse aos forjadores que o fogo era só um pedaço do que existe do outro lado do eclipse.',
+  'Anzo nunca pisou em Brasa. A história veio de um guarda que mentiu para ganhar moedas.',
+  'Ilse adoeceu depois de visitar a forja. O calor a deixou pálida, e ela pediu para ser levada à torre mais alta.',
+  'Não há registro de Ilse em Brasa. A história veio de Alvora, e os forjadores nem sabem quem era a menina.',
+  'Vaelor deu a ordem para fundir a coroa em Brasa. Dizem que ele sorria, pela primeira vez em muitos meses.',
+  'Vaelor chorou quando viu a coroa pronta. Foi o que disse o ferreiro, que jurou nunca mais forjar nada para reis.'],
+ luna:['Em Lunaris, o eclipse é explicado pela própria lua, que decidiu olhar para baixo e não suportou o que viu.',
+  'Os astrônomos de Lunaris sabem que o eclipse foi previsto há séculos. Só ninguém acreditou nas tábuas de pedra.',
+  'A coroa foi colocada no alto da torre de Lunaris, onde a lua pode vê-la. Ninguém ousa subir até lá depois do anoitecer.',
+  'Dizem que a coroa está enterrada nas ruínas de Lunaris. Quem a procurou voltou sem lembrar do próprio nome.',
+  'Anzo viveu entre os astrônomos de Lunaris e ensinou os nomes de estrelas que não existem no céu comum.',
+  'Os astrônomos acusaram Anzo de roubar as tábuas. Ele fugiu levando consigo a metade que faltava.',
+  'Ilse nasceu na noite do eclipse em Lunaris. As velhas disseram que ela tinha dois reflexos nos olhos.',
+  'Ilse nunca esteve em Lunaris. Confundem com outra criança, a filha de um mercador que morreu no mesmo ano.',
+  'Vaelor subiu sozinho até a torre na noite do segundo eclipse. Ninguém viu o que aconteceu lá em cima.',
+  'Em Lunaris, Vaelor é lembrado como o homem que pediu perdão à lua. Ninguém sabe se ela respondeu.']
+};
+const arqTitulo=(k,i)=>'Documento de '+REINOS[k]+' · '+ARQ_TEMAS[i>>1]+' ('+(i&1?'versão B':'versão A')+')';
+
+/* posições fixas e determinísticas dos 10 documentos em cada reino */
+function docsNoMapa(){
+ const k=P.mapa;if(!ARQ[k]||typeof map==='undefined')return;
+ let s=9001+ORDEM.indexOf(k)*5003;const rd=(a,b)=>(s=(s*16807)%2147483647,a+s%(b-a+1));
+ const pos=[];let t=0;
+ while(pos.length<10&&t<20000){t++;const x=rd(6,W-7),y=rd(6,206);if(map[y][x]!==0)continue;if(pos.some(([a,b])=>Math.abs(a-x)+Math.abs(b-y)<26))continue;pos.push([x,y])}
+ pos.forEach(([x,y],i)=>props.push({type:'doc',i,x:x*T+16,y:y*T+16,by:y*T+16}));
+}
+const popAnterior=populate;
+populate=function(){popAnterior();docsNoMapa()};
+
+/* desenho do pergaminho e leitura ao chegar perto */
+const propAnterior=prop;
+prop=function(p){
+ if(p.type==='doc'){if(temS('doc'+p.i))return;E(p.x,p.y+5,7,3,'#0000004a');R(p.x-6,p.y-4,12,9,'#e8d7a8');R(p.x-6,p.y-4,12,2,'#b89a5a');R(p.x-4,p.y,8,1,'#8a6f40');R(p.x-4,p.y+3,6,1,'#8a6f40');return}
+ return propAnterior(p);
+};
+const updDocs=update;
+update=function(dt){
+ updDocs(dt);
+ if(paused||noTitulo)return;
+ for(const p of props){
+  if(p.type!=='doc'||temS('doc'+p.i)||dist(P.x,P.y,p.x,p.y)>26)continue;
+  const k=P.mapa;achar('doc'+p.i,'Documento encontrado: '+ARQ_TEMAS[p.i>>1]);
+  lerCarta(arqTitulo(k,p.i),ARQ[k][p.i]);
+  if(arqTotal()===50&&!P.segr['arquivo:ok']){P.segr['arquivo:ok']=1;hist('Arquivo completo: a Quest Divina foi liberada');toast('Arquivo completo! Quest Divina liberada')}
+  break;
+ }
+};
+function arqTotal(){let n=0;for(const k in ARQ)for(let i=0;i<10;i++)if(P.segr[k+':doc'+i])n++;return n}
+
+/* aba do arquivo */
+ABAS.arq='Arquivo';
+PAGINAS.arq=c=>{
+ c.append(el('h2','Arquivo dos cinco reinos'),el('p','Documentos encontrados em ruínas, acampamentos e cavernas. Versões diferentes contam a mesma história de maneiras contraditórias: decida em qual acreditar.'));
+ c.append(el('p','Encontrados: '+arqTotal()+' de 50'+(P.segr['arquivo:ok']?' · Quest Divina liberada':'')));
+ for(let t=0;t<5;t++){
+  c.append(el('h3',ARQ_TEMAS[t]));
+  for(const k of Object.keys(ARQ)){
+   for(const v of [0,1]){
+    const i=t*2+v;if(!P.segr[k+':doc'+i])continue;
+    c.append(linha(REINOS[k]+' · '+(v?'versão B':'versão A'),'',bt('Ler',()=>lerCarta(arqTitulo(k,i),ARQ[k][i]))));
+   }
+  }
+ }
+};
