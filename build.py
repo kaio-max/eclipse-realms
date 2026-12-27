@@ -10,7 +10,8 @@ def inlinar(nome):
         if p.exists():
             return 'data:'+mime+';base64,'+base64.b64encode(p.read_bytes()).decode()
     raise FileNotFoundError(nome)
-NOMES_IMG = ['capa', 'carregando', 'minerio'] + [f'muro_{k}_{t}' for k in ('campos','neve','deserto','brasa','luna') for t in ('horiz','torre')]
+NOMES_IMG = (['capa', 'carregando', 'minerio'] + [f'muro_{k}_{t}' for k in ('campos','neve','deserto','brasa','luna') for t in ('horiz','torre')]
+             + ['tx_grama1','tx_grama2','tx_terra1','tx_pedra_tan','tx_pedra_cinza','tx_agua','arv_verde','arv_luna'])
 for nome in NOMES_IMG:
     jogo = jogo.replace('@@'+nome.upper()+'@@', inlinar(nome))
 

@@ -124,6 +124,9 @@ MUROIMG.deserto.horiz.src='@@MURO_DESERTO_HORIZ@@';MUROIMG.deserto.torre.src='@@
 MUROIMG.brasa.horiz.src='@@MURO_BRASA_HORIZ@@';MUROIMG.brasa.torre.src='@@MURO_BRASA_TORRE@@';
 MUROIMG.luna.horiz.src='@@MURO_LUNA_HORIZ@@';MUROIMG.luna.torre.src='@@MURO_LUNA_TORRE@@';
 const MINERIO_IMG=new Image();MINERIO_IMG.src='@@MINERIO@@';
+const TEXIMG={grama1:new Image(),grama2:new Image(),terra1:new Image(),pedra_tan:new Image(),pedra_cinza:new Image(),agua:new Image()};
+TEXIMG.grama1.src='@@TX_GRAMA1@@';TEXIMG.grama2.src='@@TX_GRAMA2@@';TEXIMG.terra1.src='@@TX_TERRA1@@';TEXIMG.pedra_tan.src='@@TX_PEDRA_TAN@@';TEXIMG.pedra_cinza.src='@@TX_PEDRA_CINZA@@';TEXIMG.agua.src='@@TX_AGUA@@';
+const ARVIMG={verde:new Image(),luna:new Image()};ARVIMG.verde.src='@@ARV_VERDE@@';ARVIMG.luna.src='@@ARV_LUNA@@';
 const pronta=im=>im.complete&&im.naturalWidth>0;
 const propH=prop;
 prop=function(p){const {x,y}=p;
