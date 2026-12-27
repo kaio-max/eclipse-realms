@@ -436,7 +436,9 @@ function windows(x,y,w,h,col){R(x,y,w,h,'#2a1a12');O(x+w/2,y,w/2,'#2a1a12');R(x+
 function signBoard(t,x,y){R(x-36,y,72,17,'#3a2416');c.strokeStyle='#ecc055';c.lineWidth=1.5;c.strokeRect(x-36,y,72,17);label(t,x,y+13,'#ffe9ae',13)}
 const glass=k=>dark()>.3||k==='brasa'?(k==='brasa'?'#ff9a3c':'#ffd56b'):k==='luna'?'#a8f4ff':'#7fa8c0';
 function house(p){const {x,y,w,h}=p,k=p.style,s=STY[k];E(x+w/2+8,y+h,w/2+8,10,'#0000003a');
- const wy=y+h*.45;R(x+5,wy,w-10,h*.55,s.wall);for(const i of [5,w*.3,w*.68,w-10])R(x+i,wy,5,h*.55,s.trim);R(x+5,y+h-7,w-10,7,'#00000055');
+ const wy=y+h*.45;
+ if(typeof CASA_IMG==='object'&&CASA_IMG.complete&&CASA_IMG.naturalWidth>0){const iw=CASA_IMG.naturalWidth,ih=CASA_IMG.naturalHeight,esc=(w+16)/iw,dw=iw*esc,dh=ih*esc;c.drawImage(CASA_IMG,x+w/2-dw/2,y+h-dh,dw,dh);signBoard(p.sign,x+w/2,y+h-dh-10);return}
+ R(x+5,wy,w-10,h*.55,s.wall);for(const i of [5,w*.3,w*.68,w-10])R(x+i,wy,5,h*.55,s.trim);R(x+5,y+h-7,w-10,7,'#00000055');
  for(const i of [w*.14,w*.74])windows(x+i,wy+17,18,14,glass(k));
  R(x+w/2-12,y+h-30,24,30,s.trim);O(x+w/2,y+h-30,12,s.trim);R(x+w/2-9,y+h-28,18,28,'#5a3820');O(x+w/2+5,y+h-13,2,'#ecc055');
  R(x+w*.78,y-20,14,34,s.trim);for(let i=0;i<3;i++){const t=(time*.5+i/3)%1;O(x+w*.78+7+t*14,y-22-t*34,4+t*7,'rgba(220,220,220,'+(.35*(1-t))+')')}

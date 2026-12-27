@@ -127,6 +127,8 @@ const MINERIO_IMG=new Image();MINERIO_IMG.src='@@MINERIO@@';
 const TEXIMG={grama1:new Image(),grama2:new Image(),terra1:new Image(),pedra_tan:new Image(),pedra_cinza:new Image(),agua:new Image()};
 TEXIMG.grama1.src='@@TX_GRAMA1@@';TEXIMG.grama2.src='@@TX_GRAMA2@@';TEXIMG.terra1.src='@@TX_TERRA1@@';TEXIMG.pedra_tan.src='@@TX_PEDRA_TAN@@';TEXIMG.pedra_cinza.src='@@TX_PEDRA_CINZA@@';TEXIMG.agua.src='@@TX_AGUA@@';
 const ARVIMG={verde:new Image(),luna:new Image()};ARVIMG.verde.src='@@ARV_VERDE@@';ARVIMG.luna.src='@@ARV_LUNA@@';
+const CASA_IMG=new Image();CASA_IMG.src='@@CASA1@@';
+const RUINA_IMG=new Image();RUINA_IMG.src='@@RUINA1@@';
 const pronta=im=>im.complete&&im.naturalWidth>0;
 const propH=prop;
 prop=function(p){const {x,y}=p;

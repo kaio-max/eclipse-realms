@@ -227,7 +227,8 @@ const propBase=prop;
 prop=function(p){const {x,y}=p;
  if(p.type==='cova'){E(x,y+4,38,12,'#0006');Pg([[x-40,y+6],[x-32,y-30],[x-10,y-46],[x+16,y-42],[x+36,y-22],[x+40,y+6]],'#5b534c');Pg([[x-32,y-30],[x-10,y-46],[x+16,y-42],[x-4,y-30]],'#7d746a');E(x,y-4,18,20,'#0b0809');label('Caverna',x,y-50,'#ffd9a0',12);return}
  if(p.type==='saida'){E(x,y,20,9,'#ffe9a033');E(x,y,12,5,'#fff2c0');label('Saída',x,y-14,'#ffe9a0',12);return}
- if(p.type==='ruina'){for(const [i,h] of [[-52,38],[-22,54],[24,30],[52,46]]){E(x+i+3,y+6,10,4,'#0005');R(x+i-6,y-h,12,h+6,'#8d8a80');R(x+i-9,y-h-5,18,7,'#a8a498');R(x+i-6,y-h,4,h+6,'#ffffff22')}return}
+ if(p.type==='ruina'){if(typeof RUINA_IMG==='object'&&RUINA_IMG.complete&&RUINA_IMG.naturalWidth>0){E(x+3,y+8,56,14,'#0005');c.drawImage(RUINA_IMG,x-60,y-70,120,96);return}
+  for(const [i,h] of [[-52,38],[-22,54],[24,30],[52,46]]){E(x+i+3,y+6,10,4,'#0005');R(x+i-6,y-h,12,h+6,'#8d8a80');R(x+i-9,y-h-5,18,7,'#a8a498');R(x+i-6,y-h,4,h+6,'#ffffff22')}return}
  propBase(p)};
 const criaturaBase=creature;
 creature=function(f){if(f.elite){c.strokeStyle='#ffd23f';c.lineWidth=2;c.beginPath();c.ellipse(f.x,f.y+f.r*.8,f.r*1.4,f.r*.5,0,0,6.283);c.stroke()}
