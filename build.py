@@ -3,7 +3,7 @@
 import base64, re, subprocess, shutil
 from pathlib import Path
 r = Path(__file__).parent
-jogo = (r/'src/base.html').read_text().replace('//@@MODULOS@@', (r/'src/rpg.js').read_text() + (r/'src/mundo.js').read_text() + (r/'src/mapas.js').read_text() + (r/'src/masmorra.js').read_text() + (r/'src/aventura.js').read_text() + (r/'src/mundiais.js').read_text() + (r/'src/conta.js').read_text() + (r/'src/historia.js').read_text())
+jogo = (r/'src/base.html').read_text().replace('//@@MODULOS@@', (r/'src/rpg.js').read_text() + (r/'src/mundo.js').read_text() + (r/'src/mapas.js').read_text() + (r/'src/masmorra.js').read_text() + (r/'src/aventura.js').read_text() + (r/'src/mundiais.js').read_text() + (r/'src/conta.js').read_text() + (r/'src/historia.js').read_text() + (r/'src/novidades.js').read_text())
 def inlinar(nome):
     for ext, mime in (('.jpg', 'image/jpeg'), ('.png', 'image/png')):
         p = r/f'src/img/{nome}{ext}'
@@ -15,6 +15,7 @@ NOMES_IMG = (['capa', 'carregando', 'minerio'] + [f'muro_{k}_{t}' for k in ('cam
                 'casa2','loja1','ferraria1','estalagem1','alquimia1','guilda1','poco1'])
 for nome in NOMES_IMG:
     jogo = jogo.replace('@@'+nome.upper()+'@@', inlinar(nome))
+jogo = jogo.replace('@@MUSICA@@', 'data:audio/ogg;base64,'+base64.b64encode((r/'src/audio/piano.ogg').read_bytes()).decode())
 
 # minifica/ofusca o script final (dificulta cópia/leitura casual do código distribuído;
 # o fonte continua legível em src/ para o nosso próprio desenvolvimento)

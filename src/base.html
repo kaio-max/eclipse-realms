@@ -153,7 +153,7 @@ function populate(){
 /* ---------- música gerada ---------- */
 const TEMAS={campos:[220,[0,4,7,9,7,4,2,4],.42,'triangle'],floresta:[196,[0,3,7,10,7,5,3,5],.5,'triangle'],neve:[330,[0,7,12,10,7,3,7,5],.6,'sine'],deserto:[220,[0,1,4,5,7,5,4,1],.36,'triangle'],brasa:[146,[0,0,3,0,6,5,3,1],.34,'sawtooth'],luna:[294,[0,4,7,11,14,11,7,4],.55,'sine'],caverna:[110,[0,1,0,6,0,3,1,0],.7,'sine'],montanha:[174,[0,5,7,5,3,5,7,10],.5,'triangle'],pantano:[155,[0,1,3,6,3,1,0,-2],.65,'sine'],castelo:[130,[0,1,7,6,0,1,8,7],.55,'sawtooth']};
 let nota=0,proxima=0;
-function musica(dt){if(!P.opt.musica||!ac||document.hidden)return;if((proxima-=dt)>0)return;
+function musica(dt){if(!P.opt.musica||!ac||document.hidden)return;if(window.PIANO&&!PIANO.paused)return;if((proxima-=dt)>0)return;
  const boss=foes.some(f=>f.boss&&!f.dead&&f.st!=='idle'),[base,seq,passo,onda]=TEMAS[region(P.x/T|0,P.y/T|0)],f=base*Math.pow(2,seq[nota%8]/12);
  proxima=boss?passo*.45:passo;const v=onda==='sawtooth'?.012:.028;
  tom(f,proxima*1.8,onda,v);if(nota%4===0)tom(base/2,proxima*4,'sine',.035);if(boss&&nota%2===0)tom(70,.15,'square',.05);nota++}
@@ -366,7 +366,7 @@ function update(dt){
 
 /* ---------- gráficos ---------- */
 let time=0,vw,vh,Z,ratio;
-function resize(){ratio=Math.min(2,devicePixelRatio||1);vw=cv.clientWidth;vh=cv.clientHeight;cv.width=vw*ratio;cv.height=vh*ratio;Z=Math.max(.8,Math.min(vh/(11*T),vw/(20*T)));if(vh>vw)Z=vw/(12*T)}
+function resize(){ratio=.5; /* pixel art mais grosso: canvas em meia resolução, ampliado sem suavização */vw=cv.clientWidth;vh=cv.clientHeight;cv.width=vw*ratio;cv.height=vh*ratio;Z=Math.max(.8,Math.min(vh/(11*T),vw/(20*T)));if(vh>vw)Z=vw/(12*T)}
 addEventListener('resize',resize);
 let c=g;
 const R=(x,y,w,h,col)=>{c.fillStyle=col;c.fillRect(x,y,w,h)};
@@ -403,7 +403,7 @@ function tile(tx,ty){const t=map[ty][tx],x=tx*T,y=ty*T,r=region(tx,ty),v=(tx*73+
   for(const [dx,dy,rx,ry,rw,rh] of [[0,-1,0,0,T,5],[0,1,0,T-4,T,4],[-1,0,0,0,4,T],[1,0,T-4,0,4,T]])if(map[ty+dy]&&map[ty+dy][tx+dx]!==13)R(x+rx,y+ry,rw,rh,'#1d1214');return}
  const paved=t===11||t===10||(r==='castelo'&&t!==8),kind=paved?'stone'+r:t===1?'road':({campos:'grass',floresta:'grass',pantano:'swamp',neve:'snow',deserto:'sand',brasa:'ash',luna:'moon'}[r]||'dirt');
  const base=t===11?({neve:'#9fb4c8',deserto:'#cfa862',brasa:'#4a383a',luna:'#4d4a7a'}[r]||'#a99a80'):paved?'#5a5364':t===1?({neve:'#b4bcc4',deserto:'#c19a58',brasa:'#6a5450',luna:'#5d5a8c'}[r]||'#bb9f6b'):GROUND[r];
- c.drawImage(ground(kind+base+v,base,kind,v),x,y,T+.5,T+.5);
+ c.drawImage(ground(kind+base+v,base,kind,v),Math.floor(x),Math.floor(y),T+1,T+1);
  if(t===8){R(x,y-10,T+.5,T+10,'#2f2a39');R(x,y-10,T,10,'#6a6277');R(x+2,y-10,10,6,'#80778f');R(x+1,y+3,14,11,'#453e52');R(x+17,y+3,14,11,'#453e52');R(x+8,y+17,16,11,'#453e52')}
  if(t===10&&!aberto()){R(x,y-12,T,T+12,'#1b1722');for(let i=2;i<T;i+=8){R(x+i,y-12,4,T+12,'#8b8f99');R(x+i,y-12,1,T+12,'#cfd3dc')}R(x,y+6,T,5,'#e3b84b')}}
 let glow=[];
