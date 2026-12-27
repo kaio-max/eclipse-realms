@@ -438,7 +438,8 @@ function signBoard(t,x,y){R(x-36,y,72,17,'#3a2416');c.strokeStyle='#ecc055';c.li
 const glass=k=>dark()>.3||k==='brasa'?(k==='brasa'?'#ff9a3c':'#ffd56b'):k==='luna'?'#a8f4ff':'#7fa8c0';
 function house(p){const {x,y,w,h}=p,k=p.style,s=STY[k];E(x+w/2+8,y+h,w/2+8,10,'#0000003a');
  const wy=y+h*.45;
- if(typeof CASA_IMG==='object'&&CASA_IMG.complete&&CASA_IMG.naturalWidth>0){const iw=CASA_IMG.naturalWidth,ih=CASA_IMG.naturalHeight,esc=(w+16)/iw,dw=iw*esc,dh=ih*esc;c.drawImage(CASA_IMG,x+w/2-dw/2,y+h-dh,dw,dh);signBoard(p.sign,x+w/2,y+h-dh-10);return}
+ const img=(typeof HOUSE_IMGS==='object'&&HOUSE_IMGS[p.sign])||CASA_IMG;
+ if(typeof img==='object'&&img.complete&&img.naturalWidth>0){const iw=img.naturalWidth,ih=img.naturalHeight,esc=(w+16)/iw,dw=iw*esc,dh=ih*esc;c.drawImage(img,x+w/2-dw/2,y+h-dh,dw,dh);signBoard(p.sign,x+w/2,y+h-dh-10);return}
  R(x+5,wy,w-10,h*.55,s.wall);for(const i of [5,w*.3,w*.68,w-10])R(x+i,wy,5,h*.55,s.trim);R(x+5,y+h-7,w-10,7,'#00000055');
  for(const i of [w*.14,w*.74])windows(x+i,wy+17,18,14,glass(k));
  R(x+w/2-12,y+h-30,24,30,s.trim);O(x+w/2,y+h-30,12,s.trim);R(x+w/2-9,y+h-28,18,28,'#5a3820');O(x+w/2+5,y+h-13,2,'#ecc055');
@@ -454,7 +455,9 @@ function palace(p){const {x,y,w,h}=p,k=p.style,s=STY[k];E(x+w/2+12,y+h,w/2+20,14
  R(x+w/2-24,y+h-44,48,44,s.trim);O(x+w/2,y+h-44,24,s.trim);R(x+w/2-19,y+h-42,38,42,'#3a2416');O(x+w/2,y+h-42,19,'#3a2416');R(x+w/2-1,y+h-60,2,60,'#1a0f08');
  for(const i of [-36,32]){R(x+w/2+i,wy+22,5,44,s.flag);Pg([[x+w/2+i,wy+66],[x+w/2+i+5,wy+66],[x+w/2+i+2,wy+74]],s.flag)}
  signBoard(p.sign,x+w/2,wy+4)}
-function fountain(p){const {x,y}=p,k=p.style;E(x,y+12,34,13,'#0000003a');E(x,y+4,32,17,STY[k].trim);E(x,y+1,27,13,k==='brasa'?'#ff6a1f':k==='neve'?'#bfeaff':k==='luna'?'#6fd8e8':'#3f86b5');R(x-4,y-22,8,24,STY[k].wall);E(x,y-22,11,5,STY[k].trim);
+function fountain(p){const {x,y}=p,k=p.style;E(x,y+12,34,13,'#0000003a');
+ if(typeof POCO_IMG==='object'&&POCO_IMG.complete&&POCO_IMG.naturalWidth>0){const iw=POCO_IMG.naturalWidth,ih=POCO_IMG.naturalHeight,esc=52/iw,dw=iw*esc,dh=ih*esc;c.drawImage(POCO_IMG,x-dw/2,y+13-dh,dw,dh);return}
+ E(x,y+4,32,17,STY[k].trim);E(x,y+1,27,13,k==='brasa'?'#ff6a1f':k==='neve'?'#bfeaff':k==='luna'?'#6fd8e8':'#3f86b5');R(x-4,y-22,8,24,STY[k].wall);E(x,y-22,11,5,STY[k].trim);
  for(let i=0;i<9;i++){const t=(time*.9+i/9)%1,a=i*2.4;O(x+Math.cos(a)*t*20,y-26-Math.sin(t*3.14)*14+t*24,1.8,k==='brasa'?'#ffd06a':'#dff6ff')}}
 function banner(p){const {x,y,style}=p,f=Math.sin(time*3+x)*3;E(x,y+10,7,3,'#0000003a');R(x-2,y-40,4,50,'#5b3b22');Pg([[x+2,y-38],[x+24,y-35+f],[x+22,y-12+f],[x+13,y-18+f/2],[x+2,y-12]],STY[style].flag);O(x+12,y-27+f/2,4,'#fff8');O(x,y-42,3,'#ecc055')}
 function prop(p){const {x,y}=p;

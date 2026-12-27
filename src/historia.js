@@ -130,6 +130,14 @@ const ARVIMG={verde:new Image(),luna:new Image()};ARVIMG.verde.src='@@ARV_VERDE@
 const CASA_IMG=new Image();CASA_IMG.src='@@CASA1@@';
 const RUINA_IMG=new Image();RUINA_IMG.src='@@RUINA1@@';
 const CASTELO_IMG=new Image();CASTELO_IMG.src='@@CASTELO1@@';
+const CASA2_IMG=new Image();CASA2_IMG.src='@@CASA2@@';
+const LOJA_IMG=new Image();LOJA_IMG.src='@@LOJA1@@';
+const FERRARIA_IMG=new Image();FERRARIA_IMG.src='@@FERRARIA1@@';
+const ESTALAGEM_IMG=new Image();ESTALAGEM_IMG.src='@@ESTALAGEM1@@';
+const ALQUIMIA_IMG=new Image();ALQUIMIA_IMG.src='@@ALQUIMIA1@@';
+const GUILDA_IMG=new Image();GUILDA_IMG.src='@@GUILDA1@@';
+const POCO_IMG=new Image();POCO_IMG.src='@@POCO1@@';
+const HOUSE_IMGS={Loja:LOJA_IMG,Ferreiro:FERRARIA_IMG,Estalagem:ESTALAGEM_IMG,Alquimia:ALQUIMIA_IMG,Guildas:GUILDA_IMG,Casa:CASA2_IMG};
 const pronta=im=>im.complete&&im.naturalWidth>0;
 const propH=prop;
 prop=function(p){const {x,y}=p;

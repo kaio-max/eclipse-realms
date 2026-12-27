@@ -62,7 +62,7 @@ ORDEM.forEach((k,m)=>VILEIROS[k].forEach(([mob,n,nome,fala],i)=>{const id='v_'+k
 /* ---------- geração ---------- */
 function assentamento(v,k,grande){const {x,y}=v;
  if(grande){building(x-6,y-16,13,8,k,'Palácio',1);building(x+3,y-8,5,4,k,'Loja');building(x-8,y+4,5,4,k,'Ferreiro');building(x+3,y+4,5,4,k,'Estalagem');if(k==='campos')building(x+10,y+4,5,4,k,'Alquimia')}
- else{building(x-7,y-6,4,3,k,'Loja');building(x+3,y-6,4,3,k,'Estalagem');building(x-7,y+3,4,3,k,'Casa')}
+ else{building(x-7,y-6,4,3,k,'Loja');building(x+3,y-6,4,3,k,'Estalagem');building(x-7,y+3,4,3,k,'Casa');building(x+3,y+3,4,3,k,'Ferreiro')}
  props.push({type:'stone',x:(x+(grande?8:6))*T,y:(y-2)*T,by:(y-2)*T+10,v},{type:'fountain',x:(x-4)*T,y:(y-2.4)*T,by:(y-2.4)*T+14,style:k});
  for(const [i,j] of [[-2,-4],[2.9,-3],[-2,3],[2.9,2.6]])props.push({type:'torch',x:(x+i)*T,y:(y+j)*T,by:(y+j)*T+6});
  if(grande)for(const [i,j] of [[-13,-2],[13,-2],[-13,8],[13,8]])props.push({type:'banner',x:(x+i)*T,y:(y+j)*T,by:(y+j)*T+10,style:k})}
