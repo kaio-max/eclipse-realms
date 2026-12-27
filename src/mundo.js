@@ -107,8 +107,8 @@ function rotinas(dt){const t=(clock%DAY)/DAY,noite=t>.62&&t<.92;
   const d=dist(n.x,n.y,tx,ty);if(d>2&&dist(P.x,P.y,n.x,n.y)>55){const v=Math.min(d,40*dt);n.x+=(tx-n.x)/d*v;n.y+=(ty-n.y)/d*v}}}
 
 /* ---------- controle externo (gamepad) ---------- */
-let antes=[];
-function controle(){const p=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean);if(!p)return;const [x,y]=p.axes;
+let antes=[],semGamepad=false;
+function controle(){if(semGamepad)return;let p;try{p=navigator.getGamepads&&[...navigator.getGamepads()].find(Boolean)}catch(e){semGamepad=true;return}if(!p)return;const [x,y]=p.axes;
  if(Math.hypot(x,y)>.25)joy={id:'gp',x:-99,y:-99,dx:x,dy:y};else if(joy&&joy.id==='gp')joy=null;
  const acoes={0:()=>attack(),1:roll,2:()=>usar(0),3:()=>usar(1),5:()=>usar(2),4:null,7:()=>conversar(),8:montar,9:()=>abrirMenu()};
  p.buttons.forEach((b,i)=>{if(i===4){if(b.pressed!==antes[4])bloq=b.pressed}else if(b.pressed&&!antes[i]&&acoes[i])acoes[i]();antes[i]=b.pressed})}
