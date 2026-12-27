@@ -129,6 +129,7 @@ TEXIMG.grama1.src='@@TX_GRAMA1@@';TEXIMG.grama2.src='@@TX_GRAMA2@@';TEXIMG.terra
 const ARVIMG={verde:new Image(),luna:new Image()};ARVIMG.verde.src='@@ARV_VERDE@@';ARVIMG.luna.src='@@ARV_LUNA@@';
 const CASA_IMG=new Image();CASA_IMG.src='@@CASA1@@';
 const RUINA_IMG=new Image();RUINA_IMG.src='@@RUINA1@@';
+const CASTELO_IMG=new Image();CASTELO_IMG.src='@@CASTELO1@@';
 const pronta=im=>im.complete&&im.naturalWidth>0;
 const propH=prop;
 prop=function(p){const {x,y}=p;
