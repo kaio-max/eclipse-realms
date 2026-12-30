@@ -1,0 +1,23 @@
+{
+  "name": "eclipse-realms-desktop",
+  "productName": "Eclipse Realms",
+  "version": "1.0.0",
+  "description": "Eclipse Realms para Windows (empacotamento do jogo web com Electron)",
+  "main": "main.js",
+  "private": true,
+  "scripts": {
+    "preparar": "node preparar.js",
+    "iniciar": "npm run preparar && electron .",
+    "windows": "npm run preparar && electron-builder --win portable"
+  },
+  "devDependencies": {
+    "electron": "31.7.7",
+    "electron-builder": "26.0.12"
+  },
+  "build": {
+    "appId": "com.eclipserealms.desktop",
+    "directories": { "output": "saida" },
+    "files": ["main.js", "www/**/*"],
+    "win": { "target": ["portable"] }
+  }
+}
