@@ -1,0 +1,42 @@
+name: Gerar Windows (pré-release)
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  windows:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: '20' }
+      - name: Instalar dependências e gerar o .exe
+        working-directory: desktop
+        shell: pwsh
+        run: |
+          npm install
+          npm run windows
+      - name: Verificar o executável
+        working-directory: desktop
+        shell: pwsh
+        run: |
+          $exe = Get-ChildItem -Path saida -Filter *.exe -Recurse | Sort-Object Length -Descending | Select-Object -First 1
+          if (-not $exe) { throw "Nenhum .exe foi gerado em desktop/saida" }
+          $bytes = [System.IO.File]::ReadAllBytes($exe.FullName)
+          if ($bytes[0] -ne 0x4D -or $bytes[1] -ne 0x5A) { throw "O arquivo gerado não tem cabeçalho MZ de executável Windows" }
+          if ($exe.Length -lt 50MB) { throw "O executável é menor que o esperado (" + $exe.Length + " bytes)" }
+          Copy-Item $exe.FullName "EclipseRealms-Windows-portatil.exe"
+          Get-Item "EclipseRealms-Windows-portatil.exe" | Format-List Name, Length
+          Get-FileHash "EclipseRealms-Windows-portatil.exe" -Algorithm SHA256
+          "EXE_PATH=$((Resolve-Path 'EclipseRealms-Windows-portatil.exe').Path)" | Out-File -FilePath $env:GITHUB_ENV -Append -Encoding utf8
+      - uses: actions/upload-artifact@v4
+        with:
+          name: EclipseRealms-Windows
+          path: desktop/EclipseRealms-Windows-portatil.exe
+      - name: Publicar pré-release (sem substituir releases existentes)
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          $tag = "win-teste-${{ github.run_number }}"
+          gh release create $tag "$env:EXE_PATH" --prerelease --target "$env:GITHUB_SHA" --title "Eclipse Realms Windows (teste) $env:GITHUB_RUN_NUMBER" --notes "Build gerado no runner Windows do GitHub Actions. NÃO TESTADO em PC Windows ainda."
